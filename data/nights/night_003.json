@@ -1,0 +1,31 @@
+{
+	"night": 3,
+	"title": "N3_TITLE",
+	"comment": "Opening Hours III. The tall gentleman: red drinks only. Rule 3 is added to the note. Stock includes liver as a trap he'll put in his basket.",
+	"quota": 5500,
+	"prep_seconds": 75,
+	"seconds_per_hour": 165,
+	"rules": ["monitors", "freezer", "vampire"],
+	"intro": "N3_INTRO",
+	"stock": {"milk": 2, "bread": 1, "eggs": 1, "water": 1, "cereal": 2, "salt": 2, "matches": 1,
+		"candles": 2, "peaches": 2, "red_soda": 3, "cherry_cola": 2, "tomato_juice": 2, "liver": 2, "bone_broth": 1},
+	"stock_fill": 0.85,
+	"events": [
+		{"at": "0:05", "type": "customer", "id": "regular"},
+		{"at": "0:35", "type": "customer", "id": "widow"},
+		{"at": "1:00", "type": "customer", "id": "tall_gentleman"},
+		{"at": "1:02", "type": "subtitle", "key": "N3_VAMP_HINT", "seconds": 6},
+		{"at": "1:40", "type": "customer", "id": "regular"},
+		{"at": "2:10", "type": "flicker", "seconds": 8},
+		{"at": "2:20", "type": "customer", "id": "regular"},
+		{"at": "2:50", "type": "freezer_ajar"},
+		{"at": "3:00", "type": "customer", "id": "tall_gentleman"},
+		{"at": "3:30", "type": "customer", "id": "widow"},
+		{"at": "3:55", "type": "sound", "id": "whisper", "db": -6},
+		{"at": "4:05", "type": "customer", "id": "regular"},
+		{"at": "4:35", "type": "flicker", "seconds": 7},
+		{"at": "4:40", "type": "customer", "id": "tall_gentleman"},
+		{"at": "5:10", "type": "customer", "id": "regular"},
+		{"at": "5:35", "type": "lights_out", "seconds": 4}
+	]
+}

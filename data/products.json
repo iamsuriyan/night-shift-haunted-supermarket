@@ -1,0 +1,16 @@
+{
+	"milk":          {"price": 249, "shape": "carton", "color": "#e9e6dc", "band": "#3a6ea5"},
+	"bread":         {"price": 319, "shape": "loaf",   "color": "#c99a5b", "band": "#e8d9b0"},
+	"peaches":       {"price": 189, "shape": "can",    "color": "#e08a3c", "band": "#f2d26b", "lore": true},
+	"red_soda":      {"price": 125, "shape": "can",    "color": "#b3141b", "band": "#f0f0f0", "red_drink": true},
+	"tomato_juice":  {"price": 279, "shape": "bottle", "color": "#a3201a", "band": "#3c7a2a", "red_drink": true},
+	"cherry_cola":   {"price": 199, "shape": "bottle", "color": "#5e0a12", "band": "#d9b44a", "red_drink": true},
+	"water":         {"price": 99,  "shape": "bottle", "color": "#9cc3d9", "band": "#ffffff"},
+	"cereal":        {"price": 429, "shape": "box",    "color": "#e3b62d", "band": "#c2341f"},
+	"candles":       {"price": 350, "shape": "smallbox","color": "#efe9d8", "band": "#7a6a4f"},
+	"salt":          {"price": 89,  "shape": "canister","color": "#2b4f8c", "band": "#ffffff"},
+	"matches":       {"price": 59,  "shape": "smallbox","color": "#c23a22", "band": "#1d1d1d"},
+	"liver":         {"price": 675, "shape": "tray",   "color": "#6d1414", "band": "#ffffff"},
+	"bone_broth":    {"price": 399, "shape": "jar",    "color": "#b59a6a", "band": "#5a3d22"},
+	"eggs":          {"price": 299, "shape": "eggbox", "color": "#d8c7a8", "band": "#8a7552"}
+}

@@ -1,0 +1,305 @@
+class_name NightScene
+extends Node3D
+## One playable night. Owns the store, player, HUD and the night's systems,
+## and reports the outcome through `finished`.
+
+signal finished(result: Dictionary) ## {success: bool, reason: String, earned: int, quota: int}
+signal quit_to_menu
+
+var night := 1
+var def: Dictionary
+var store: Store
+var player: Player
+var hud: HUD
+var director: NightDirector
+var customers: CustomerManager
+var station: CheckoutStation
+var register_ui: RegisterUI
+var rules: RuleEngine
+var death: DeathSequence
+var rule_note: RuleNote
+var pause_menu: PauseMenu
+var fx: CameraFX
+var earned := 0 ## cents taken tonight
+var auto_pause := true ## pause on app focus loss (off for automated screenshots)
+var _ended := false
+
+
+func _ready() -> void:
+	def = NightDirector.load_def(night)
+	store = Store.new()
+	add_child(store)
+	_stock_shelves()
+
+	player = Player.new()
+	player.position = Vector3(-1.2, 0.1, 3.6) # clear of the customer queue
+	add_child(player)
+	fx = CameraFX.new()
+	player.camera.add_child(fx)
+
+	customers = CustomerManager.new()
+	customers.store = store
+	customers.player = player
+	add_child(customers)
+
+	var ui := CanvasLayer.new()
+	ui.layer = 2
+	add_child(ui)
+	hud = HUD.new()
+	hud.player = player
+	ui.add_child(hud)
+	hud.rules_pressed.connect(open_rules)
+	hud.pause_pressed.connect(pause)
+
+	register_ui = RegisterUI.new()
+	hud._safe.add_child(register_ui) # same safe-area frame as the HUD icons
+	station = CheckoutStation.new()
+	station.store = store
+	station.player = player
+	station.manager = customers
+	station.ui = register_ui
+	add_child(station)
+	register_ui.station = station
+	register_ui.leave_pressed.connect(_leave_register)
+	station.sale_finished.connect(func(_total, kept): add_earnings(kept))
+	hud.touch.station = station
+	(store.get_node("Register") as Interactable).used.connect(func(_p): _enter_register())
+
+	rule_note = RuleNote.new()
+	ui.add_child(rule_note)
+	rule_note.set_rules(active_rules())
+	rule_note.closed.connect(func(): hud.touch.release_all())
+
+	pause_menu = PauseMenu.new()
+	ui.add_child(pause_menu)
+	pause_menu.resume_pressed.connect(resume)
+	pause_menu.rules_pressed.connect(func(): resume(); open_rules())
+	pause_menu.settings_pressed.connect(func(): get_tree().root.get_node("Main").open_settings())
+	pause_menu.quit_pressed.connect(func(): get_tree().paused = false; quit_to_menu.emit())
+
+	director = NightDirector.new()
+	add_child(director)
+	director.setup(def)
+	director.clock_changed.connect(_on_clock)
+	director.phase_changed.connect(_on_phase)
+	director.event_fired.connect(_on_event)
+	director.dawn.connect(_on_dawn)
+
+	death = DeathSequence.new()
+	death.scene = self
+	add_child(death)
+	rules = RuleEngine.new()
+	rules.scene = self
+	add_child(rules)
+	rules.setup(def.get("rules", []))
+	rules.violated.connect(_on_rule_violated)
+
+	(store.get_node("RuleSheet") as Interactable).used.connect(func(_p): open_rules())
+	EventBus.show_message.connect(_on_message)
+	EventBus.customer_entered.connect(_on_customer_entered)
+
+	_on_clock(NightDirector.PREP_START_MINUTES)
+	hud.set_quota(earned, def.get("quota", 0))
+	if def.has("intro"):
+		hud.show_subtitle(tr(def.intro), 6.0)
+	if not DisplayServer.is_touchscreen_available():
+		hud.set_controls_visible(false)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_start_ambience()
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
+
+
+func _apply_settings() -> void:
+	hud.touch.look_scale = Settings.look_sensitivity
+	if hud.touch.left_handed != Settings.left_handed:
+		hud.touch.left_handed = Settings.left_handed
+		hud.apply_handedness()
+	fx.set_param("grain", 0.05 if Settings.film_grain else 0.0)
+
+
+func _exit_tree() -> void:
+	Sfx.stop_all_loops()
+
+
+func _start_ambience() -> void:
+	Sfx.loop("fluorescent_hum", -20.0)
+	Sfx.loop("drone", -16.0)
+	Sfx.loop("freezer_hum", -6.0, store, Vector3(4.5, 1.2, -10.5))
+
+
+## Opening stock: {"milk": 2, ...} = number of shelf sections to fill with each product.
+func _stock_shelves() -> void:
+	var sec_i := 0
+	var order: Array = store.stock.sections.duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = night * 7919
+	# Deterministic shuffle so a night's shelves look the same on every retry.
+	for i in range(order.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t = order[i]
+		order[i] = order[j]
+		order[j] = t
+	var stock_def: Dictionary = def.get("stock", {})
+	for product in stock_def:
+		for k in int(stock_def[product]):
+			if sec_i >= order.size():
+				return
+			var fill: float = def.get("stock_fill", 1.0)
+			var s: Dictionary = order[sec_i]
+			var cap := store.stock.capacity(s, product)
+			store.stock.stock_section(s.index, product, maxi(1, int(cap * fill)))
+			sec_i += 1
+
+
+func active_rules() -> Array:
+	var out := []
+	for id in def.get("rules", []):
+		out.append({"key": "RULE_" + String(id).to_upper(), "style": "normal"})
+	return out
+
+
+func open_rules() -> void:
+	hud.touch.release_all()
+	rule_note.open()
+
+
+func pause() -> void:
+	if _ended:
+		return
+	hud.touch.release_all()
+	get_tree().paused = true
+	pause_menu.visible = true
+
+
+func resume() -> void:
+	pause_menu.visible = false
+	get_tree().paused = false
+
+
+func add_earnings(cents: int) -> void:
+	earned += cents
+	hud.set_quota(earned, def.get("quota", 0))
+
+
+func _enter_register() -> void:
+	hud.touch.release_all()
+	hud.set_station_mode(true)
+	station.enter()
+
+
+func _leave_register() -> void:
+	hud.touch.release_all()
+	hud.set_station_mode(false)
+	station.exit()
+
+
+func _on_message(key: String) -> void:
+	hud.show_subtitle(tr(key))
+
+
+func _on_customer_entered(_c: Node) -> void:
+	Sfx.play("door_chime", -4.0)
+
+
+func _on_clock(m: int) -> void:
+	var phase_text := tr("HUD_NIGHT") % night
+	if director and director.phase == NightDirector.Phase.PREP:
+		phase_text += "  ·  " + tr("HUD_PREP")
+	hud.set_clock(m, phase_text)
+
+
+func _on_phase(p: int) -> void:
+	if p == NightDirector.Phase.SHIFT:
+		hud.show_subtitle(tr("MSG_DOORS_OPEN"))
+		Sfx.play("thud", -6.0)
+
+
+func _on_event(e: Dictionary) -> void:
+	match e.get("type"):
+		"subtitle":
+			hud.show_subtitle(tr(e.key), e.get("seconds", 4.0))
+		"customer":
+			customers.spawn(e.id)
+		"flicker":
+			store.monitors.flicker(float(e.get("seconds", 6.0)))
+		"sound":
+			Sfx.play(e.id, float(e.get("db", 0.0)))
+		"lights_out":
+			_lights_out(float(e.get("seconds", 4.0)))
+		"freezer_ajar":
+			if not store.freezer_door.is_open:
+				store.freezer_door.set_open(true)
+				Sfx.play_at("door_creak", store.freezer_door.global_position + Vector3(0, 1.2, 0), self, 4.0)
+
+
+func _lights_out(seconds: float) -> void:
+	for l in store.lights:
+		l.visible = false
+	Sfx.play("thud")
+	await get_tree().create_timer(seconds).timeout
+	if is_inside_tree():
+		for l in store.lights:
+			l.visible = true
+
+
+func _on_rule_violated(rule_id: String) -> void:
+	if _ended:
+		return
+	_leave_register()
+	player.mode = "dead"
+	hud.set_controls_visible(false)
+	await death.play(rule_id)
+	end_night(false, "death")
+
+
+func _on_dawn() -> void:
+	var quota: int = def.get("quota", 0)
+	end_night(earned >= quota, "" if earned >= quota else "quota")
+
+
+func end_night(success: bool, reason: String) -> void:
+	if _ended:
+		return
+	_ended = true
+	director.end()
+	hud.touch.release_all()
+	finished.emit({"success": success, "reason": reason, "earned": earned, "quota": def.get("quota", 0)})
+
+
+func _notification(what: int) -> void:
+	# Auto-pause when the app loses focus (phone call, home button).
+	# On Android, overlays (notification shade, OEM game toolbars) steal focus without the app
+	# leaving, so only a real background (PAUSED) counts there.
+	var leaving := what == NOTIFICATION_APPLICATION_PAUSED
+	if OS.get_name() != "Android":
+		leaving = leaving or what == NOTIFICATION_APPLICATION_FOCUS_OUT
+	if leaving and auto_pause and not _ended and is_inside_tree():
+		pause()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed:
+		match event.keycode:
+			KEY_ESCAPE: pause() if not get_tree().paused else resume()
+			KEY_TAB: open_rules()
+			# Debug-build perf bisection (adb shell input keyevent KEYCODE_F1..F5).
+			KEY_F1 when OS.is_debug_build():
+				register_ui.visible = not register_ui.visible
+				print("DBG register_ui ", register_ui.visible)
+			KEY_F2 when OS.is_debug_build():
+				fx.visible = not fx.visible
+				print("DBG camera_fx ", fx.visible)
+			KEY_F3 when OS.is_debug_build():
+				for i in range(2, store.lights.size()):
+					store.lights[i].visible = not store.lights[i].visible
+				print("DBG lights>=2 ", store.lights[2].visible)
+			KEY_F4 when OS.is_debug_build():
+				hud.visible = not hud.visible
+				print("DBG hud ", hud.visible)
+			KEY_F5 when OS.is_debug_build():
+				player.flashlight.visible = not player.flashlight.visible
+				print("DBG flashlight ", player.flashlight.visible)
+	elif event is InputEventMouseButton and event.pressed and not DisplayServer.is_touchscreen_available() \
+			and not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

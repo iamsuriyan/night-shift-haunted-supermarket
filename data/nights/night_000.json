@@ -1,0 +1,19 @@
+{
+	"night": 0,
+	"comment": "Test night: everything, fast. Used by automated tests and --shot modes.",
+	"quota": 500,
+	"prep_seconds": 3,
+	"seconds_per_hour": 30,
+	"rules": ["monitors", "freezer", "faceless", "vampire", "bones"],
+	"stock": {"milk": 2, "bread": 2, "peaches": 2, "red_soda": 2, "tomato_juice": 1, "cherry_cola": 1,
+		"water": 1, "cereal": 2, "candles": 2, "salt": 2, "matches": 1, "liver": 1, "bone_broth": 2, "eggs": 2},
+	"events": [
+		{"at": "0:01", "type": "customer", "id": "regular"},
+		{"at": "0:20", "type": "customer", "id": "widow"},
+		{"at": "0:40", "type": "flicker", "seconds": 8},
+		{"at": "1:00", "type": "customer", "id": "tall_gentleman"},
+		{"at": "1:30", "type": "customer", "id": "bone_man"},
+		{"at": "2:00", "type": "customer", "id": "faceless"},
+		{"at": "3:00", "type": "lights_out", "seconds": 3}
+	]
+}

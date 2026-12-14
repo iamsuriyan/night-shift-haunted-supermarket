@@ -1,0 +1,142 @@
+keys,en
+GAME_TITLE,NIGHT SHIFT
+GAME_SUBTITLE,HAUNTED SUPERMARKET
+MENU_CAM_LABEL,CAM 03 — AISLE 2
+MENU_CLOCK_IN,CLOCK IN
+MENU_CONTINUE,CLOCK IN — NIGHT %d
+MENU_SETTINGS,SETTINGS
+MENU_QUIT,QUIT
+TIMECARD_STORE,LANTERN & SONS MARKET  ·  WREN HOLLOW
+TIMECARD_TITLE,EMPLOYEE TIME CARD
+TIMECARD_NAME,NAME
+TIMECARD_NAME_HINT,write your name
+TIMECARD_NAME_REQUIRED,the store needs a name
+TIMECARD_SHIFT,SHIFT
+TIMECARD_SHIFT_VAL,12:00 AM — 6:00 AM
+TIMECARD_RATE,RATE
+TIMECARD_RATE_VAL,CASH  ·  NIGHTLY
+TIMECARD_FINE_PRINT,"Employee agrees to follow posted rules at all times. Management is not responsible for anything that happens to employees who do not."
+TIMECARD_PUNCH,PUNCH IN
+HUD_NIGHT,NIGHT %02d
+HUD_PREP,BEFORE OPENING
+HUD_STORE_CLOSED,STORE CLOSED
+UI_TAP_TO_CLOSE,tap anywhere to put it back
+PAUSE_TITLE,PAUSED
+PAUSE_WARNING,"The store keeps time without you. Leaving now loses this night."
+PAUSE_RESUME,RESUME
+PAUSE_RULES,READ THE RULES
+PAUSE_QUIT,LEAVE THE STORE
+OBJ_REGISTER,REGISTER
+OBJ_FREEZER,WALK-IN FREEZER
+OBJ_RULES,STAFF RULES
+RULES_TITLE,LANTERN & SONS — NIGHT STAFF
+RULES_SUBTITLE,read these every night. they change.
+RULE_MONITORS,Do not look at the security monitors when they flicker.
+RULE_FREEZER,Never let the freezer door stay open.
+RULE_FACELESS,Never scan the same item twice for the customer with no face.
+RULE_VAMPIRE,The tall gentleman only buys red drinks. Do not ring up anything else for him.
+RULE_BONES,"If you find a bone in the aisles, give it back to whoever lost it."
+RULES_SIGNED,— H.
+MSG_FREEZER_LOCKED,The freezer is cold to the touch. Something inside is breathing.
+MSG_REGISTER,The register is waiting. The doors open at midnight.
+MSG_DOORS_OPEN,12:00. The doors unlock by themselves.
+N1_INTRO,"Night one. Stock the shelves, read the rules by the register. The doors open at midnight."
+RECEIPT_STORE,LANTERN & SONS MARKET
+RECEIPT_ADDRESS,13 ORCHARD RD · WREN HOLLOW
+RECEIPT_NIGHT,NIGHT %02d
+RECEIPT_CASHIER,CASHIER: %s
+RECEIPT_TAKEN,TAKEN TONIGHT
+RECEIPT_QUOTA,STORE QUOTA
+RECEIPT_WAGE,YOUR WAGE
+RECEIPT_SAVINGS,SAVINGS
+RECEIPT_THANKS,THANK YOU FOR YOUR SERVICE
+RECEIPT_FAIL_QUOTA,THE STORE IS STILL HUNGRY
+RECEIPT_FAIL_DEATH,EMPLOYEE DID NOT CLOCK OUT
+DAWN_SURVIVED,YOU SURVIVED
+DAWN_FAILED,SHIFT FAILED
+DAWN_NEXT,NEXT NIGHT
+DAWN_RETRY,TRY THE NIGHT AGAIN
+TIMECARD_COL_NAME,EMPLOYEE
+TIMECARD_COL_IN,IN
+TIMECARD_COL_OUT,OUT
+OBJ_BONE,A BONE
+REG_HEADER,LANTERN & SONS · REG 01
+REG_TOTAL,TOTAL
+REG_TOTAL_LABEL,TOTAL
+REG_CLEAR,CLEAR
+REG_GIVE,GIVE CHANGE
+REG_WAITING,WAITING FOR A CUSTOMER...
+REG_SCAN_HINT,"DRAG ITEMS ACROSS THE GLASS, INTO THE BAG. THEN TOTAL."
+REG_TENDERED,TENDERED
+REG_CHANGE_DUE,CHANGE DUE
+REG_UNKNOWN_TENDER,UNKNOWN TENDER:
+REG_GIVING,GIVING
+COIN_CHART_TITLE,COIN CHART (taped to the till)
+COIN_1921_DOLLAR,1921 silver dollar
+COIN_1931_HALF,1931 half dollar
+COIN_1943_CENT,1943 steel cent
+COIN_1964_QUARTER,1964 quarter
+PRODUCT_MILK,MILK
+PRODUCT_BREAD,BREAD
+PRODUCT_PEACHES,PEACHES
+PRODUCT_RED_SODA,RED SODA
+PRODUCT_TOMATO_JUICE,TOMATO JUICE
+PRODUCT_CHERRY_COLA,CHERRY COLA
+PRODUCT_WATER,WATER
+PRODUCT_CEREAL,SUNNY-O'S
+PRODUCT_CANDLES,CANDLES
+PRODUCT_SALT,SALT
+PRODUCT_MATCHES,MATCHES
+PRODUCT_LIVER,CALF LIVER
+PRODUCT_BONE_BROTH,BONE BROTH
+PRODUCT_EGGS,EGGS
+CUST_NAME_REGULAR,CUSTOMER
+CUST_NAME_WIDOW,THE WIDOW
+CUST_NAME_TALL_GENTLEMAN,THE TALL GENTLEMAN
+CUST_NAME_BONE_MAN,THE BONE MAN
+CUST_NAME_FACELESS,THE BOY
+CUST_REGULAR,"He doesn't blink. ""Just these."""
+CUST_WIDOW,"""Has it always been this cold in here, dear?"""
+CUST_VAMPIRE,"""Something red. You understand."""
+CUST_SKELETON,"""I seem to have misplaced something."""
+CUST_FACELESS,"The boy says nothing. He doesn't have a mouth to say it with."
+MSG_NOTHING_TO_BUY,"Empty hands. The shelves were bare."
+MSG_CHANGE_SHORT,"""That isn't right."" They wait."
+MSG_BONE_PICKED,You pick up the bone. It's warm.
+MSG_BONE_RETURNED,"He takes it back. ""Thank you. I'd be lost without it."""
+WARN_MONITORS,Don't look at the screens.
+WARN_FREEZER,Something inside the freezer is breathing. Close the door.
+DEATH_MONITORS,You looked. It was your own face on the tape.
+DEATH_FREEZER,The cold came out to meet you.
+DEATH_FACELESS,You took the last of him. Now he takes yours.
+DEATH_VAMPIRE,He asked for something red.
+DEATH_BONES,He came back for what he lost.
+N1_TITLE,Opening Hours
+N1_TIP_REGISTER,"When someone comes to the counter, tap the register to step behind it."
+N1_PA_1,"The PA crackles. A voice, almost yours: ""Clean-up on aisle... thirteen."""
+N1_FLICKER_HINT,The monitors are flickering. Rule one.
+N1_ALMOST,"Almost dawn. Through the glass, the parking lot is full of cars that weren't there before."
+N2_TITLE,Small Change
+N2_INTRO,"Someone has left a coin on the counter. 1931. It's still warm."
+N2_WIDOW_HINT,"Old coins. There's a chart taped to the till: work out what they're worth, then make change."
+N2_FREEZER,Behind you: the slow sigh of the freezer door.
+N3_TITLE,Something Red
+N3_INTRO,"A third rule has been added to the note. The ink is still wet."
+N3_VAMP_HINT,"Check the note before you ring him up. Only what he's allowed to buy."
+SET_TITLE,EMPLOYEE PREFERENCES
+SET_SUB,Form 7-B  ·  Lantern & Sons Market  ·  Keep on file
+SET_LOOK,Look sensitivity
+SET_LEFT_HANDED,Left-handed controls
+SET_FPS,Frame rate
+SET_FPS_30,30 (cooler)
+SET_FPS_60,60
+SET_QUALITY,Picture quality
+SET_Q_LOW,Low
+SET_Q_MED,Medium
+SET_Q_HIGH,High
+SET_GRAIN,Film grain
+SET_FLASHING,Reduce flashing lights
+SET_VOLUME,Volume
+SET_NOTE,"none of this will save you"
+SET_DONE,FILE IT
+PAUSE_SETTINGS,SETTINGS

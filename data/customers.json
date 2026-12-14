@@ -1,0 +1,27 @@
+{
+	"regular": {
+		"look": "pale_man", "speed": 1.15, "items": [2, 4],
+		"pool": ["milk", "bread", "eggs", "water", "cereal", "salt", "matches", "candles"],
+		"pay": "cash", "patience": 120, "line": "CUST_REGULAR"
+	},
+	"widow": {
+		"look": "ghost", "speed": 0.75, "items": [1, 3],
+		"pool": ["candles", "peaches", "bread", "salt"],
+		"pay": "old_coins", "patience": 160, "line": "CUST_WIDOW"
+	},
+	"tall_gentleman": {
+		"look": "vampire", "speed": 1.0, "items": [2, 4],
+		"pool": ["red_soda", "tomato_juice", "cherry_cola"], "trap": ["liver"],
+		"pay": "exact", "patience": 100, "line": "CUST_VAMPIRE", "rule": "vampire"
+	},
+	"bone_man": {
+		"look": "skeleton", "speed": 0.9, "items": [1, 3],
+		"pool": ["bone_broth", "milk", "salt", "eggs"],
+		"pay": "cash", "patience": 140, "line": "CUST_SKELETON", "drops_bones": 1
+	},
+	"faceless": {
+		"look": "faceless", "speed": 0.65, "items": [1, 2],
+		"pool": ["peaches", "cereal"],
+		"pay": "cash", "patience": 200, "line": "CUST_FACELESS", "rule": "faceless"
+	}
+}

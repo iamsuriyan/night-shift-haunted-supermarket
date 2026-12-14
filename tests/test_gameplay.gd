@@ -1,0 +1,239 @@
+extends Node
+## Headless gameplay integration tests on the all-systems test night (night 0).
+## Run: godot --headless res://tests/test_gameplay.tscn
+
+const EXPECTED_CHECKS := 26
+var failures := 0
+var checks := 0
+var scene: NightScene
+
+
+func check(cond: bool, label: String) -> void:
+	checks += 1
+	print(("  PASS " if cond else "  FAIL ") + label)
+	if not cond:
+		failures += 1
+
+
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func wait_until(cond: Callable, max_frames := 1200) -> bool:
+	for i in max_frames:
+		if cond.call():
+			return true
+		await get_tree().physics_frame
+	return false
+
+
+func new_scene() -> void:
+	if scene:
+		scene.queue_free()
+		await frames(2)
+	scene = NightScene.new()
+	scene.night = 0
+	scene.auto_pause = false
+	get_tree().root.add_child(scene)
+	await frames(5)
+	scene.director.start_shift()
+	scene.director.time_scale = 0.0 # events only when we say so
+
+
+func checkout(items: Array, id := "regular") -> Customer:
+	var c := scene.customers.spawn(id)
+	await frames(1)
+	c.debug_checkout(items)
+	await wait_until(func(): return scene.station.current == c)
+	return c
+
+
+func drag(it: ItemNode, z: float) -> void:
+	scene.station.grab(it)
+	# Several small steps so zone transitions are seen like a real finger.
+	var from := it.global_position
+	for i in 6:
+		scene.station.drag_to(from.lerp(Vector3(from.x, from.y, z), (i + 1) / 6.0))
+	scene.station.touch_up(Vector2.ZERO)
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	GameState.player_name = "Test"
+	await _run()
+	if checks < EXPECTED_CHECKS:
+		print("  FAIL only %d/%d checks ran (script error?)" % [checks, EXPECTED_CHECKS])
+		failures += 1
+	print("\n%s (%d failure(s))" % ["OK" if failures == 0 else "FAILED", failures])
+	get_tree().quit(failures)
+
+
+## Every authored night must reference only things that exist.
+func validate_nights() -> void:
+	const EVENT_TYPES := ["customer", "flicker", "subtitle", "sound", "lights_out", "freezer_ajar"]
+	const RULES := ["monitors", "freezer", "faceless", "vampire", "bones"]
+	var cust: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/customers.json"))
+	var problems := []
+	var count := 0
+	for f in DirAccess.get_files_at("res://data/nights"):
+		if not f.ends_with(".json"):
+			continue
+		count += 1
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/nights/" + f))
+		if not d is Dictionary:
+			problems.append(f + ": bad JSON")
+			continue
+		for r in d.get("rules", []):
+			if r not in RULES:
+				problems.append("%s: unknown rule %s" % [f, r])
+			elif tr("RULE_" + r.to_upper()) == "RULE_" + r.to_upper():
+				problems.append("%s: rule text missing for %s" % [f, r])
+		for p in d.get("stock", {}):
+			if ProductDB.get_def(p).is_empty():
+				problems.append("%s: unknown product %s" % [f, p])
+		for k in ["intro", "title"]:
+			if d.has(k) and tr(d[k]) == d[k]:
+				problems.append("%s: missing string %s" % [f, d[k]])
+		var last := -999
+		for e in d.get("events", []):
+			var t := NightDirector.parse_time(e.get("at", "x:x"))
+			if t < last:
+				problems.append("%s: events out of order at %s" % [f, e.at])
+			last = t
+			if e.get("type") not in EVENT_TYPES:
+				problems.append("%s: unknown event type %s" % [f, e.get("type")])
+			if e.get("type") == "customer" and not cust.has(e.get("id")):
+				problems.append("%s: unknown customer %s" % [f, e.get("id")])
+			if e.get("type") == "subtitle" and tr(e.key) == e.key:
+				problems.append("%s: missing string %s" % [f, e.key])
+			if e.get("type") == "sound" and not ResourceLoader.exists("res://assets/audio/sfx/%s.wav" % e.id):
+				problems.append("%s: missing sound %s" % [f, e.id])
+	for c in cust:
+		if tr("CUST_NAME_" + c.to_upper()) == "CUST_NAME_" + c.to_upper():
+			problems.append("customer %s: missing CUST_NAME string" % c)
+	for p in ProductDB.defs():
+		if tr("PRODUCT_" + p.to_upper()) == "PRODUCT_" + p.to_upper():
+			problems.append("product %s: missing PRODUCT string" % p)
+	for pr in problems:
+		print("    - " + pr)
+	check(problems.is_empty(), "%d night files reference only existing content" % count)
+
+
+func _run() -> void:
+	validate_nights()
+	# --- Shelves & nav -----------------------------------------------------------
+	await new_scene()
+	check(scene.store.stock.count_of("milk") > 0, "opening stock placed on shelves")
+	var c := scene.customers.spawn("regular")
+	var reached := await wait_until(func(): return scene.station.current == c, 60 * 90)
+	check(reached, "regular customer shops via navmesh and reaches the counter")
+	check(c.basket.size() > 0, "customer took items off the shelves (%d)" % c.basket.size())
+
+	# --- Scanning, bagging, payment -------------------------------------------
+	await new_scene()
+	c = await checkout(["milk", "peaches"])
+	check(scene.station.items.size() == 2, "items placed on the belt")
+	var it: ItemNode = scene.station.items[0]
+	var p0 := ProductDB.price(it.product)
+	drag(it, (Store.BAG_Z.x + Store.BAG_Z.y) / 2)
+	check(scene.station.total == p0 and it.scans == 1, "drag belt->bag scans exactly once")
+	check(it.bagged, "item released in the bag zone is bagged")
+	var it2: ItemNode = scene.station.items[0]
+	drag(it2, (Store.BAG_Z.x + Store.BAG_Z.y) / 2)
+	var total := scene.station.total
+	scene.station.press_total()
+	check(scene.station.phase == "paying", "TOTAL moves to payment")
+	check(not scene.station.give_change(scene.station.change_due - 1), "short change is refused")
+	var due := scene.station.change_due
+	check(scene.station.give_change(due), "exact change accepted")
+	check(scene.earned == total, "earnings += total (%d)" % scene.earned)
+
+	# --- Double scan on a regular is just an overcharge ---------------------
+	await new_scene()
+	c = await checkout(["salt"])
+	it = scene.station.items[0]
+	scene.station.grab(it)
+	scene.station.drag_to(Vector3(it.global_position.x, 1, Store.SCANNER_Z.x + 0.2))
+	scene.station.drag_to(Vector3(it.global_position.x, 1, Store.BELT_Z.x + 0.3))
+	scene.station.drag_to(Vector3(it.global_position.x, 1, Store.SCANNER_Z.x + 0.2))
+	scene.station.touch_up(Vector2.ZERO)
+	check(it.scans == 2 and scene.station.total == 2 * ProductDB.price("salt"), "dragging back across the glass scans again")
+	check(not scene.rules._done, "double scan on a regular breaks no rule")
+
+	# --- Faceless: double scan kills ----------------------------------------
+	await new_scene()
+	var died := [""]
+	scene.rules.violated.connect(func(r): died[0] = r)
+	c = await checkout(["peaches"], "faceless")
+	it = scene.station.items[0]
+	scene.station.grab(it)
+	scene.station.drag_to(Vector3(it.global_position.x, 1, Store.SCANNER_Z.x + 0.2))
+	check(died[0] == "", "first scan for the boy is fine")
+	scene.station.drag_to(Vector3(it.global_position.x, 1, Store.BELT_Z.x + 0.3))
+	scene.station.drag_to(Vector3(it.global_position.x, 1, Store.SCANNER_Z.x + 0.2))
+	check(died[0] == "faceless", "second scan for the faceless boy violates the rule")
+	await wait_until(func(): return scene._ended, 600)
+	check(scene._ended, "death sequence ends the night")
+
+	# --- Vampire: non-red item kills, red drink is fine ----------------------
+	await new_scene()
+	died = [""]
+	scene.rules.violated.connect(func(r): died[0] = r)
+	c = await checkout(["red_soda", "liver"], "tall_gentleman")
+	for x in scene.station.items.duplicate():
+		if x.product == "red_soda":
+			drag(x, Store.BAG_Z.x + 0.5)
+	check(died[0] == "", "red soda for the tall gentleman is fine")
+	for x in scene.station.items.duplicate():
+		if x.product == "liver":
+			drag(x, Store.BAG_Z.x + 0.5)
+	check(died[0] == "vampire", "ringing up liver for him violates the rule")
+
+	# --- Monitors: looking during flicker kills, looking away doesn't ------
+	await new_scene()
+	died = [""]
+	scene.rules.violated.connect(func(r): died[0] = r)
+	scene.station.enter()
+	await frames(40)
+	var cam := scene.player.camera
+	scene.store.monitors.flicker(5.0)
+	cam.look_at(scene.store.monitors.global_position + Vector3(0, 0.25, 0))
+	await frames(30)
+	check(died[0] == "", "a glance (0.5s) is survivable")
+	cam.rotation = Vector3.ZERO
+	scene.player.rotation_degrees.y = 90.0 # look away
+	await frames(60)
+	check(died[0] == "", "looking away is safe")
+	cam.look_at(scene.store.monitors.global_position + Vector3(0, 0.25, 0))
+	await frames(90)
+	check(died[0] == "monitors", "staring at flickering monitors violates rule 1")
+
+	# --- Freezer: door left open kills ---------------------------------------
+	await new_scene()
+	died = [""]
+	scene.rules.violated.connect(func(r): died[0] = r)
+	scene.store.freezer_door.set_open(true)
+	scene.store.freezer_door.open_time = RuleEngine.FREEZER_LIMIT - 0.5
+	await frames(20)
+	check(died[0] == "", "freezer open just under the limit is fine")
+	await frames(30)
+	check(died[0] == "freezer", "freezer left open violates rule 2")
+
+	# --- Bones: return the bone and he leaves peacefully ---------------------
+	await new_scene()
+	died = [""]
+	scene.rules.violated.connect(func(r): died[0] = r)
+	c = scene.customers.spawn("bone_man")
+	await frames(2)
+	c.lost_bone = true
+	scene.player.carrying = "bone"
+	c.interact(scene.player)
+	check(not c.lost_bone and c.bone_returned, "giving the bone back clears it")
+	EventBus.customer_left.emit(c)
+	check(died[0] == "", "he leaves without incident")
+	c.lost_bone = true
+	EventBus.customer_left.emit(c)
+	check(died[0] == "bones", "leaving with a lost bone violates the rule")
+	scene.queue_free()
+	await frames(2)

@@ -1,0 +1,32 @@
+{
+	"night": 1,
+	"title": "N1_TITLE",
+	"comment": "Opening Hours I. Teach: walking, the register, scanning, change. Rules 1-2 are written but only the monitors flicker once, late, as a warning shot. Regular customers only. Quiet, wrong, slow.",
+	"quota": 3500,
+	"prep_seconds": 75,
+	"seconds_per_hour": 165,
+	"rules": ["monitors", "freezer"],
+	"intro": "N1_INTRO",
+	"stock": {"milk": 2, "bread": 2, "eggs": 2, "water": 2, "cereal": 3, "salt": 2, "matches": 1,
+		"candles": 2, "peaches": 2, "red_soda": 2, "bone_broth": 1, "tomato_juice": 1},
+	"stock_fill": 0.8,
+	"events": [
+		{"at": "0:02", "type": "subtitle", "key": "N1_TIP_REGISTER", "seconds": 6},
+		{"at": "0:08", "type": "customer", "id": "regular"},
+		{"at": "0:35", "type": "customer", "id": "regular"},
+		{"at": "1:05", "type": "customer", "id": "regular"},
+		{"at": "1:20", "type": "subtitle", "key": "N1_PA_1", "seconds": 5},
+		{"at": "1:40", "type": "customer", "id": "regular"},
+		{"at": "2:10", "type": "customer", "id": "regular"},
+		{"at": "2:30", "type": "sound", "id": "whisper", "db": -10},
+		{"at": "2:50", "type": "customer", "id": "regular"},
+		{"at": "3:10", "type": "customer", "id": "regular"},
+		{"at": "3:33", "type": "flicker", "seconds": 7},
+		{"at": "3:34", "type": "subtitle", "key": "N1_FLICKER_HINT", "seconds": 5},
+		{"at": "3:50", "type": "customer", "id": "regular"},
+		{"at": "4:20", "type": "customer", "id": "regular"},
+		{"at": "4:45", "type": "customer", "id": "regular"},
+		{"at": "5:10", "type": "customer", "id": "regular"},
+		{"at": "5:40", "type": "subtitle", "key": "N1_ALMOST", "seconds": 5}
+	]
+}
