@@ -66,6 +66,16 @@ func spawn_bone(owner_c: Customer, at: Vector3) -> void:
 	add_child(bone)
 
 
+## Dawn: whoever is still in the store is simply not there any more.
+func vanish_all() -> void:
+	for c in customers.duplicate():
+		leave_queue(c)
+		customers.erase(c)
+		c.queue_free()
+	for b in find_children("*", "BonePickup", false, false):
+		b.queue_free()
+
+
 func _on_departed(c: Customer) -> void:
 	customers.erase(c)
 	customer_departed.emit(c)

@@ -2,7 +2,7 @@ extends Node
 ## Headless gameplay integration tests on the all-systems test night (night 0).
 ## Run: godot --headless res://tests/test_gameplay.tscn
 
-const EXPECTED_CHECKS := 33
+const EXPECTED_CHECKS := 41
 var failures := 0
 var checks := 0
 var scene: NightScene
@@ -277,5 +277,44 @@ func _run() -> void:
 	check(died[0] == "", "he waits a little")
 	await frames(70)
 	check(died[0] == "drowned", "kept waiting past the limit violates the rule")
+
+	# --- Outside: walk out of the store; 6:00 brings the bus ----------------------
+	await new_scene()
+	var result := [{}]
+	scene.finished.connect(func(r): result[0] = r)
+	var p := scene.player
+	p.global_position = Vector3(0, 0.1, 7.5)
+	p.rotation.y = 0.0
+	p.move_input = Vector2(0, 1) # walk backwards (+z), out through the front doors
+	var outside := await wait_until(func(): return p.global_position.z > 14.0, 600)
+	p.move_input = Vector2.ZERO
+	check(outside, "the player can walk out through the front doors (z %.1f)" % p.global_position.z)
+	check(not Exterior.is_indoors(p.global_position) and p.is_on_floor(), "there is ground outside")
+	p.global_position = Vector3(0, 0.3, 30.5)
+	p.move_input = Vector2(0, 1)
+	await frames(60)
+	p.move_input = Vector2.ZERO
+	check(p.global_position.z < 31.6, "the far side of the road is walled off")
+	scene.earned = 0
+	scene._on_dawn()
+	check(scene._ended and result[0].get("reason") == "quota", "6:00 short of quota still fails the night")
+	await new_scene()
+	result = [{}]
+	scene.finished.connect(func(r): result[0] = r)
+	var bus := scene.store.exterior.bus
+	scene.earned = scene.def.get("quota", 0)
+	scene.customers.spawn("regular")
+	scene._on_dawn()
+	check(scene._clocked_out and not scene._ended and scene.customers.active_count() == 0,
+		"6:00 with quota made: shift over, customers gone, night not yet ended")
+	check(await wait_until(func(): return bus.state == "waiting", 900), "the bus arrives and opens its door")
+	scene.player.global_position = bus.door_outside() + Vector3(0, 0.1, 0)
+	var to_door := bus.door_target.global_position - scene.player.global_position
+	scene.player.rotation.y = atan2(-to_door.x, -to_door.z)
+	await frames(3)
+	check(scene.player.get_focus_target() == bus.door_target, "the open bus door can be tapped")
+	scene.player.try_interact()
+	check(await wait_until(func(): return result[0].has("success"), 900) and result[0].success,
+		"boarding the bus ends the night as a success")
 	scene.queue_free()
 	await frames(2)

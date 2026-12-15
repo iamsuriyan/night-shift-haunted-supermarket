@@ -226,15 +226,59 @@ def door_creak():
     return lowpass(out, 1800)
 
 
+def bus_engine():
+    """Old diesel idling: a lumpy low firing pulse, valve clatter, exhaust rumble. Loops."""
+    N = n(3.0)
+    rumble = lowpass(noise(N), 120)
+    clat = highpass(noise(N), 2500)
+    out = []
+    for i in range(N):
+        t = i / SR
+        fire = 0.5 + 0.5 * math.cos(2 * math.pi * 12.0 * t)
+        s = (fire ** 6) * math.sin(2 * math.pi * 36 * t) * 1.2 + 0.5 * math.sin(2 * math.pi * 24 * t)
+        s += rumble[i] * 3.0 + clat[i] * 0.05 * (fire ** 3)
+        out.append(s)
+    return loop_fade(out, 0.2)
+
+
+def air_brake():
+    """Hiss of the air brakes / pneumatic door: a burst of bright noise that sighs away."""
+    N = n(1.4)
+    hiss = highpass(noise(N), 1800)
+    out = []
+    for i in range(N):
+        t = i / SR
+        e = (1 - math.exp(-t * 60)) * math.exp(-t * 2.6)
+        out.append(hiss[i] * e)
+    thump = [math.sin(2 * math.pi * 55 * i / SR) * math.exp(-i / SR * 18) * 0.8 for i in range(n(0.25))]
+    for i, v in enumerate(thump):
+        out[i] += v
+    return out
+
+
+def night_wind():
+    """Wind across an empty lot, gusting. Loops."""
+    N = n(10.0)
+    a = lowpass(noise(N), 380)
+    b = lowpass(noise(N), 900)
+    out = []
+    for i in range(N):
+        t = i / SR
+        gust = 0.55 + 0.35 * math.sin(2 * math.pi * t / 10.0) + 0.1 * math.sin(2 * math.pi * t / 2.5 + 1)
+        out.append(a[i] * 2.5 * gust + b[i] * 0.6 * gust * gust)
+    return loop_fade(out, 0.5)
+
+
 SOUNDS = {
     "scan_beep": scan_beep, "coin": coin, "bag_rustle": bag_rustle, "register_open": register_open,
     "register_close": register_close, "error": error, "door_chime": door_chime,
     "fluorescent_hum": fluorescent_hum, "freezer_hum": freezer_hum, "drone": drone,
     "heartbeat": heartbeat, "static": static, "whisper": whisper, "stinger": stinger,
     "thud": thud, "door_creak": door_creak,
+    "bus_engine": bus_engine, "air_brake": air_brake, "night_wind": night_wind,
 }
 
 if __name__ == "__main__":
     for name, fn in SOUNDS.items():
-        save(name, fn(), 0.6 if name in ("drone", "fluorescent_hum", "freezer_hum", "static") else 0.9)
+        save(name, fn(), 0.6 if name in ("drone", "fluorescent_hum", "freezer_hum", "static", "bus_engine", "night_wind") else 0.9)
         print("wrote", name)

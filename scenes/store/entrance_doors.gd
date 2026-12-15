@@ -1,6 +1,6 @@
 class_name EntranceDoors
 extends Node3D
-## Automatic sliding glass doors at the front of the store. They open for anyone in the
+## Automatic sliding glass doors at the front of the store. They open for the player and anyone in the
 ## "customers" group who comes within SENSE metres, and for whatever `open_for()` is told
 ## about (the doors that open for nobody at 3 a.m.).
 
@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 	_hold = maxf(0.0, _hold - delta)
 	var want := _hold > 0.0
 	if not want:
-		for c in get_tree().get_nodes_in_group("customers"):
+		for c in get_tree().get_nodes_in_group("customers") + get_tree().get_nodes_in_group("player"):
 			if (c as Node3D).global_position.distance_to(global_position) < SENSE:
 				want = true
 				break

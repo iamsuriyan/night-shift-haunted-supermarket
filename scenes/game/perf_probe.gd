@@ -55,6 +55,14 @@ func _apply(cfg: Dictionary) -> void:
 		var n := int(cfg.lights)
 		for i in store.lights.size():
 			store.lights[i].visible = i < n
+	if cfg.has("ext_lights") and store:
+		var n := int(cfg.ext_lights)
+		for i in store.exterior.lights.size():
+			store.exterior.lights[i].visible = i < n
+	if cfg.has("ext") and store:
+		store.exterior.visible = cfg.ext == "1"
+	if cfg.has("feeds") and store:
+		store.monitors.set_process(cfg.feeds == "1")
 	if cfg.has("customers") and scene.get("customers"):
 		scene.customers.visible = cfg.customers == "1"
 	if cfg.has("normals"):

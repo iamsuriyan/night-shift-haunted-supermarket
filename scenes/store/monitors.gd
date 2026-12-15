@@ -57,7 +57,7 @@ func _make_feed(i: int) -> SubViewport:
 	add_child(vp)
 	var cam := Camera3D.new()
 	cam.fov = 78.0
-	cam.cull_mask = 0xFFFFF & ~(1 << (FX_LAYER - 1))
+	cam.cull_mask = (0xFFFFF & ~(1 << (FX_LAYER - 1))) & ~Exterior.LAYER # indoor cameras: skip the lot
 	vp.add_child(cam)
 	var spec: Array = cameras[i]
 	cam.position = spec[0]

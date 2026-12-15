@@ -80,7 +80,7 @@ static func pbr_material(asset: String, tile: float, rough_scale := 1.0, normal_
 	m.albedo_texture = load(dir + "diff.jpg")
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
-	if ResourceLoader.exists(dir + "nor.jpg"):
+	if normal_strength > 0.0 and ResourceLoader.exists(dir + "nor.jpg"):
 		m.normal_enabled = true
 		m.normal_texture = load(dir + "nor.jpg")
 		m.normal_scale = normal_strength

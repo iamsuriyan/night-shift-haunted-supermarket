@@ -20,6 +20,7 @@ var _bob_time := 0.0
 
 
 func _ready() -> void:
+	add_to_group("player")
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.3
 	shape.height = 1.7

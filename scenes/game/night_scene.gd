@@ -23,6 +23,9 @@ var fx: CameraFX
 var earned := 0 ## cents taken tonight
 var auto_pause := true ## pause on app focus loss (off for automated screenshots)
 var _ended := false
+var _clocked_out := false ## 6:00 with quota met: waiting for the bus
+var _outside := false
+var _fade: ColorRect
 
 
 func _ready() -> void:
@@ -68,6 +71,13 @@ func _ready() -> void:
 	station.sale_finished.connect(func(_total, kept): add_earnings(kept))
 	hud.touch.station = station
 	(store.get_node("Register") as Interactable).used.connect(func(_p): _enter_register())
+
+	_fade = ColorRect.new()
+	_fade.color = Color.BLACK
+	_fade.modulate.a = 0.0
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(_fade)
 
 	rule_note = RuleNote.new()
 	ui.add_child(rule_note)
@@ -130,6 +140,7 @@ func _start_ambience() -> void:
 	Sfx.loop("fluorescent_hum", -20.0)
 	Sfx.loop("drone", -16.0)
 	Sfx.loop("freezer_hum", -6.0, store, Vector3(4.5, 1.2, -10.5))
+	Sfx.loop("night_wind", -34.0)
 
 
 ## Opening stock: {"milk": 2, ...} = number of shelf sections to fill with each product.
@@ -249,7 +260,7 @@ func _lights_out(seconds: float) -> void:
 
 
 func _on_rule_violated(rule_id: String) -> void:
-	if _ended:
+	if _ended or _clocked_out:
 		return
 	_leave_register()
 	player.mode = "dead"
@@ -260,7 +271,48 @@ func _on_rule_violated(rule_id: String) -> void:
 
 func _on_dawn() -> void:
 	var quota: int = def.get("quota", 0)
-	end_night(earned >= quota, "" if earned >= quota else "quota")
+	if earned >= quota:
+		clock_out()
+	else:
+		end_night(false, "quota")
+
+
+## 6:00 AM and the quota's made: the store lets you go. The rules stop, the customers are gone,
+## and the Route 13 bus pulls up out front. The night ends when you get on it.
+func clock_out() -> void:
+	if _clocked_out or _ended:
+		return
+	_clocked_out = true
+	director.end()
+	rules.set_process(false)
+	rules.set_physics_process(false)
+	customers.vanish_all()
+	_leave_register()
+	hud.show_subtitle(tr("MSG_SHIFT_OVER"), 7.0)
+	Sfx.stop_loop("drone", 3.0)
+	# First grey in the sky.
+	var tw := create_tween().set_parallel()
+	tw.tween_property(store.env, "background_color", Color(0.05, 0.06, 0.09), 20.0)
+	tw.tween_property(store.env, "fog_light_color", Color(0.1, 0.11, 0.14), 20.0)
+	tw.tween_property(store.env, "ambient_light_energy", 0.8, 20.0)
+	store.exterior.bus.boarded.connect(_board_bus, CONNECT_ONE_SHOT)
+	store.exterior.bus.arrive()
+
+
+func _board_bus() -> void:
+	var bus := store.exterior.bus
+	player.mode = "cutscene"
+	hud.set_controls_visible(false)
+	hud.touch.release_all()
+	var tw := create_tween()
+	tw.tween_property(player, "global_position", bus.door_outside(), 0.6)
+	tw.tween_property(player, "global_position", bus.door_inside(), 0.9)
+	tw.tween_callback(bus.leave)
+	tw.tween_property(_fade, "modulate:a", 1.0, 2.0)
+	tw.tween_interval(1.5)
+	await tw.finished
+	if is_inside_tree():
+		end_night(true, "")
 
 
 func end_night(success: bool, reason: String) -> void:
@@ -270,6 +322,15 @@ func end_night(success: bool, reason: String) -> void:
 	director.end()
 	hud.touch.release_all()
 	finished.emit({"success": success, "reason": reason, "earned": earned, "quota": def.get("quota", 0)})
+
+
+func _process(_delta: float) -> void:
+	# Outside, the hum of the tubes falls away and the wind takes over.
+	var out := not Exterior.is_indoors(player.global_position)
+	if out != _outside:
+		_outside = out
+		Sfx.loop("fluorescent_hum", -40.0 if out else -20.0)
+		Sfx.loop("night_wind", -12.0 if out else -34.0)
 
 
 func _notification(what: int) -> void:

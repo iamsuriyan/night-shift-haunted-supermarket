@@ -132,6 +132,15 @@ func _debug_shot(which: String) -> void:
 				n.store.entrance.open_for(30.0)
 			if args.has("freezer"):
 				n.store.freezer_door.set_open(true)
+			if args.has("bus"):
+				# --bus: skip to 6:00 with the quota made; --bus=parked puts it at the stop now.
+				n.earned = 999999
+				n.clock_out()
+				if args.bus == "parked":
+					var bus: NightBus = n.store.exterior.bus
+					bus.get_tree().create_timer(0.1).timeout.connect(func():
+						for t in bus.get_tree().get_processed_tweens():
+							t.custom_step(30.0))
 		"counter":
 			GameState.night = 0
 			start_night()

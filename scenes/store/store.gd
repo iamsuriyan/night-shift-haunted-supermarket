@@ -36,6 +36,8 @@ var freezer_door: Door
 var nav_region: NavigationRegion3D
 var flicker_light: OmniLight3D
 var entrance: EntranceDoors
+var exterior: Exterior
+var env: Environment
 var lights: Array[OmniLight3D] = []
 var _flicker_t := 0.0
 var _lenses: Array[StandardMaterial3D] = []
@@ -87,6 +89,17 @@ func _ready() -> void:
 
 	_build_lights()
 	_build_environment()
+	exterior = Exterior.new()
+	exterior.name = "Exterior"
+	add_child(exterior)
+	exterior.build(self)
+	# Indoor lights stop at the walls (no shadows on mobile, so they'd shine through onto the lot).
+	for l in find_children("*", "Light3D", true, false):
+		if not exterior.is_ancestor_of(l):
+			(l as Light3D).light_cull_mask &= ~Exterior.LAYER
+	# The entrance sits in both worlds.
+	for v in entrance.find_children("*", "VisualInstance3D", true, false):
+		(v as VisualInstance3D).layers |= Exterior.LAYER
 	_bake_nav()
 
 
@@ -145,8 +158,8 @@ func _fixture(name: String, pos: Vector3) -> Node3D:
 
 
 func _build_shell() -> void:
-	# Floor, ceiling and side walls in three z-slices (front 3..13, mid -4..3, back -10..-4).
-	for slice in [[3.0, 13.0], [-4.0, 3.0], [-10.0, -4.0]]:
+	# Floor, ceiling and side walls in three z-slices (front 3..10.3, mid -4..3, back -10..-4).
+	for slice in [[3.0, 10.3], [-4.0, 3.0], [-10.0, -4.0]]:
 		var zc: float = (slice[0] + slice[1]) / 2
 		var len: float = slice[1] - slice[0]
 		_solid(Vector3(W, 0.2, len), Vector3(0, -0.1, zc), C_FLOOR)
@@ -163,14 +176,6 @@ func _build_shell() -> void:
 	entrance.name = "Entrance"
 	entrance.position = Vector3(0, 0, D / 2)
 	add_child(entrance)
-	# A sodium streetlight in the lot: the only thing out there you can see.
-	var street := OmniLight3D.new()
-	street.name = "Streetlight"
-	street.light_color = Color(1.0, 0.55, 0.2)
-	street.light_energy = 0.9
-	street.omni_range = 5.5
-	street.position = Vector3(2.2, 3.4, 12.6)
-	add_child(street)
 	_build_trim()
 
 
@@ -356,7 +361,7 @@ func _build_lights() -> void:
 
 
 func _build_environment() -> void:
-	var env := Environment.new()
+	env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0, 0, 0)
 	env.ambient_light_color = Color(0.08, 0.09, 0.1)

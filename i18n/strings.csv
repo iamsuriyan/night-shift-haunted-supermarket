@@ -159,3 +159,5 @@ WARN_DROWNED,"The water's rising. Serve him, now."
 DEATH_STROLLER,You looked. It looked back.
 DEATH_COUNTING,"He lost count. So he started on you."
 DEATH_DROWNED,You kept him waiting. Now you're both under.
+OBJ_BUS,BOARD THE BUS
+MSG_SHIFT_OVER,"6:00. Your shift is over. The Route 13 bus is pulling up out front."
