@@ -16,6 +16,7 @@ Sfx="*res://autoload/Sfx.gd"
 Settings="*res://autoload/Settings.gd"
 
 [display]
+window/frame_pacing/android/swappy_mode=0
 
 window/size/viewport_width=1280
 window/size/viewport_height=720

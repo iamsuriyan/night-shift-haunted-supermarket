@@ -36,6 +36,10 @@ func _ready() -> void:
 	add_child(player)
 	fx = CameraFX.new()
 	player.camera.add_child(fx)
+	if OS.is_debug_build():
+		var probe := PerfProbe.new()
+		probe.scene = self
+		add_child(probe)
 
 	customers = CustomerManager.new()
 	customers.store = store
