@@ -195,7 +195,9 @@ func refresh(s: CheckoutStation) -> void:
 				var parts := []
 				for k in s.tender_coins:
 					parts.append("%d × %s" % [s.tender_coins[k], tr(k)])
-				_status.text = "%s\n%s\n%s ???" % [tr("REG_UNKNOWN_TENDER"), "\n".join(parts), tr("REG_CHANGE_DUE")]
+				# With the coin guide the register does the arithmetic for you.
+				var due := Economy.fmt(s.change_due) if Upgrades.has("coin_book") else "???"
+				_status.text = "%s\n%s\n%s %s" % [tr("REG_UNKNOWN_TENDER"), "\n".join(parts), tr("REG_CHANGE_DUE"), due]
 				var chart := [tr("COIN_CHART_TITLE")]
 				for k in CheckoutStation.OLD_COINS:
 					chart.append("%-22s %s" % [tr(k), Economy.fmt(CheckoutStation.OLD_COINS[k])])

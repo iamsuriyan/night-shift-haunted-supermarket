@@ -221,3 +221,31 @@ CLUE_HALLOWAY_BADGE_T,A staff badge by the freezer
 CLUE_HALLOWAY_BADGE,"R. HALLOWAY - NIGHT MANAGER - 1974.\n\nThe badge is so cold it sticks to your fingers. Frost has grown over the photograph, but you can see he's smiling.\n\nOn the back, scratched with a key: KEEP HIM COLD. KEEP HIM COLD. KEEP ME COLD."
 UI_BACK,BACK
 PAUSE_JOURNAL,JOURNAL
+OFFICE_TITLE,THE OFFICE
+OFFICE_SUB,"Halloway's catalogue. Deducted from your wages, as always."
+OFFICE_SAVINGS,SAVINGS %s
+OFFICE_BUY,BUY %s
+OFFICE_OWNED,OWNED
+OFFICE_CLOCK_IN,CLOCK IN FOR NIGHT %d
+OFFICE_UPGRADES,FOR THE JOB
+OFFICE_DECOR,FOR THE COUNTER
+UPG_THERMOS,Thermos of coffee
+UPG_THERMOS_D,"Stay sharp. You walk a little faster."
+UPG_BATTERIES,Fresh batteries
+UPG_BATTERIES_D,The flashlight reaches further and burns brighter.
+UPG_COIN_BOOK,Coin collector's guide
+UPG_COIN_BOOK_D,The register works out the change for old money by itself.
+UPG_HAND_TRUCK,Hand truck
+UPG_HAND_TRUCK_D,Delivery boxes hold twice as much stock.
+UPG_TUBES,New fluorescent tubes
+UPG_TUBES_D,"Brighter lights, and the tube by the freezer finally stops flickering."
+UPG_HEATER,Space heater
+UPG_HEATER_D,The wet boy is warmer by the counter. He'll wait a little longer.
+UPG_DOOR_ALARM,Freezer door alarm
+UPG_DOOR_ALARM_D,"Beeps when the freezer has been open too long, earlier than he would."
+UPG_CALENDAR,Wall calendar
+UPG_CALENDAR_D,"October 1998. Someone has been crossing off the days."
+UPG_PLANT,Fern
+UPG_PLANT_D,It was already dead when you bought it. It stays that way.
+UPG_RADIO,Desk radio
+UPG_RADIO_D,"Plays one station, very quietly. You never chose it."

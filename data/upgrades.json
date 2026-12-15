@@ -1,0 +1,12 @@
+{
+	"thermos": {"price": 2500, "kind": "upgrade"},
+	"batteries": {"price": 3000, "kind": "upgrade"},
+	"coin_book": {"price": 4500, "kind": "upgrade"},
+	"hand_truck": {"price": 5000, "kind": "upgrade"},
+	"tubes": {"price": 6000, "kind": "upgrade"},
+	"heater": {"price": 7000, "kind": "upgrade"},
+	"door_alarm": {"price": 9000, "kind": "upgrade"},
+	"calendar": {"price": 1000, "kind": "decor"},
+	"plant": {"price": 1500, "kind": "decor"},
+	"radio": {"price": 2000, "kind": "decor"}
+}

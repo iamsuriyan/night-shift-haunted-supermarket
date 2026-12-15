@@ -2,7 +2,7 @@ extends Node
 ## Headless gameplay integration tests on the all-systems test night (night 0).
 ## Run: godot --headless res://tests/test_gameplay.tscn
 
-const EXPECTED_CHECKS := 50
+const EXPECTED_CHECKS := 56
 var failures := 0
 var checks := 0
 var scene: NightScene
@@ -32,6 +32,7 @@ func new_scene() -> void:
 	if scene:
 		scene.queue_free()
 		await frames(2)
+	GameState.upgrades.clear() # a developer's save must not change the rules under test
 	scene = NightScene.new()
 	scene.night = 0
 	scene.auto_pause = false
@@ -323,6 +324,28 @@ func _run() -> void:
 	scene.finished.connect(func(r): res[0] = r)
 	scene.end_night(true, "")
 	check(res[0].get("clues", []) == ["dale_note_1"], "tonight's clues are reported with the result")
+
+	# --- Office: buying upgrades, and what they do ------------------------------------
+	var saved := GameState.to_dict()
+	GameState.upgrades.clear()
+	GameState.money = 1000
+	check(not Upgrades.buy("door_alarm"), "can't buy what you can't afford")
+	GameState.money = 100000
+	var ok_buy := Upgrades.buy("door_alarm") and Upgrades.buy("hand_truck") and Upgrades.buy("thermos") and Upgrades.buy("tubes")
+	check(ok_buy and GameState.money == 100000 - 9000 - 5000 - 2500 - 6000, "buying deducts from savings")
+	check(not Upgrades.buy("thermos"), "can't buy the same thing twice")
+	scene.queue_free()
+	await frames(2)
+	scene = NightScene.new()
+	scene.night = 0
+	scene.auto_pause = false
+	get_tree().root.add_child(scene)
+	await frames(5)
+	check(scene.rules.freezer_limit > RuleEngine.FREEZER_LIMIT and scene.rules.freezer_beeper, "door alarm buys time at the freezer")
+	check(Upgrades.box_items() == 2 * StockRoom.BOX_ITEMS and scene.player.walk_speed > 2.5, "hand truck and thermos apply")
+	check(scene.store.flicker_light == null, "new tubes stop the flicker")
+	GameState.from_dict(saved)
+	GameState.save_game()
 
 	# --- Outside: walk out of the store; 6:00 brings the bus ----------------------
 	await new_scene()

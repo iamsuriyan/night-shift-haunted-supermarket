@@ -138,6 +138,9 @@ func _debug_shot(which: String) -> void:
 				n.found_clues = Clues.defs().keys()
 				n.journal.extra = n.found_clues
 				n.journal.open(args.journal)
+			if args.has("decor"):
+				GameState.upgrades.assign(["calendar", "plant", "radio"])
+				Upgrades.apply(n)
 			if args.has("box"):
 				n.player.pick_up_box(args.box, StockRoom.BOX_ITEMS)
 			if args.has("freezer"):
@@ -151,6 +154,11 @@ func _debug_shot(which: String) -> void:
 					bus.get_tree().create_timer(0.1).timeout.connect(func():
 						for t in bus.get_tree().get_processed_tweens():
 							t.custom_step(30.0))
+		"office":
+			GameState.money = 15500
+			GameState.upgrades.assign(["thermos", "plant"])
+			GameState.night = 4
+			open_office()
 		"counter":
 			GameState.night = 0
 			start_night()
@@ -217,6 +225,14 @@ func start_night() -> void:
 	scene.quit_to_menu.connect(go_menu)
 
 
+## Between nights: spend wages, then clock in.
+func open_office() -> void:
+	var office := Office.new()
+	office.night = GameState.night
+	_swap(office)
+	office.clock_in_pressed.connect(start_night)
+
+
 func _on_night_finished(result: Dictionary) -> void:
 	if result.success:
 		result["wage"] = Progression.wage_for(GameState.night, result.earned, result.quota)
@@ -232,5 +248,5 @@ func _on_night_finished(result: Dictionary) -> void:
 	# Let the last frame of the night (or the death) linger before the receipt.
 	await get_tree().create_timer(0.6).timeout
 	_swap(report)
-	report.continue_pressed.connect(start_night)
+	report.continue_pressed.connect(open_office)
 	report.retry_pressed.connect(start_night)

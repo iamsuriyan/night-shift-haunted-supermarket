@@ -62,7 +62,7 @@ class BoxStack extends Interactable:
 		if not can_interact(by):
 			return
 		boxes -= 1
-		by.pick_up_box(product, BOX_ITEMS)
+		by.pick_up_box(product, Upgrades.box_items())
 		Sfx.play("bag_rustle", -4.0, 0.7)
 		_refresh()
 

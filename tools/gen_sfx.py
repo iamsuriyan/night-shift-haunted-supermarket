@@ -269,6 +269,28 @@ def night_wind():
     return loop_fade(out, 0.5)
 
 
+
+def radio_tune():
+    """A tinny old waltz from a cheap speaker, under crackle. Loops."""
+    N = n(12.0)
+    notes = [(0, 0), (1, 4), (2, 7), (3, 4), (4, 2), (5, 5), (6, 9), (7, 5), (8, 0), (9, 4), (10, 7), (11, 12)]
+    out = [0.0] * N
+    beat = n(1.0)
+    for b, semi in notes:
+        f = 261.6 * 2 ** (semi / 12)
+        for k in range(beat):
+            i = b * beat + k
+            t = k / SR
+            e = math.exp(-t * 2.2)
+            out[i] += e * (math.sin(2 * math.pi * f * t) + 0.4 * math.sin(2 * math.pi * f * 2 * t)) * 0.5
+            out[i] += 0.25 * math.sin(2 * math.pi * (f / 2) * t) * (1 if k < beat // 3 else 0.4)
+    out = highpass(lowpass(out, 2800), 300)
+    crackle = noise(N)
+    for i in range(N):
+        out[i] += crackle[i] * 0.03 + (0.6 if rng.random() < 0.0004 else 0.0) * rng.uniform(-1, 1)
+    return loop_fade(out, 0.3)
+
+
 SOUNDS = {
     "scan_beep": scan_beep, "coin": coin, "bag_rustle": bag_rustle, "register_open": register_open,
     "register_close": register_close, "error": error, "door_chime": door_chime,
@@ -276,6 +298,7 @@ SOUNDS = {
     "heartbeat": heartbeat, "static": static, "whisper": whisper, "stinger": stinger,
     "thud": thud, "door_creak": door_creak,
     "bus_engine": bus_engine, "air_brake": air_brake, "night_wind": night_wind,
+    "radio_tune": radio_tune,
 }
 
 if __name__ == "__main__":

@@ -119,6 +119,7 @@ func _ready() -> void:
 	add_child(rules)
 	rules.setup(def.get("rules", []))
 	rules.violated.connect(_on_rule_violated)
+	Upgrades.apply(self)
 
 	(store.get_node("RuleSheet") as Interactable).used.connect(func(_p): open_rules())
 	EventBus.show_message.connect(_on_message)

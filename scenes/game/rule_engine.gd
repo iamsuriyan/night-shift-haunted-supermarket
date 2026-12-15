@@ -16,6 +16,11 @@ const STROLLER_ANGLE := 16.0
 const DROWNED_WARN := 30.0 ## seconds the drowned boy will wait
 const DROWNED_LIMIT := 48.0
 
+var freezer_warn := FREEZER_WARN ## upgrades move these
+var freezer_limit := FREEZER_LIMIT
+var drowned_extra := 0.0
+var freezer_beeper := false
+
 var scene: NightScene
 var active: Array = []
 var _gaze := 0.0
@@ -84,13 +89,16 @@ func _check_freezer() -> float:
 		_warned.erase("freezer")
 		return 0.0
 	var t := door.open_time
-	if t > FREEZER_WARN:
+	if t > freezer_warn:
 		if not _warned.has("freezer"):
-			Sfx.play_at("whisper", door.global_position + Vector3(0.7, 1.5, -0.5), scene, 2.0)
+			if freezer_beeper:
+				Sfx.play_at("error", door.global_position + Vector3(-0.8, 2.2, 0.2), scene, 4.0, 1.6)
+			else:
+				Sfx.play_at("whisper", door.global_position + Vector3(0.7, 1.5, -0.5), scene, 2.0)
 		_warn("freezer")
-	if t >= FREEZER_LIMIT:
+	if t >= freezer_limit:
 		_violate("freezer")
-	return clampf((t - FREEZER_WARN * 0.6) / (FREEZER_LIMIT - FREEZER_WARN * 0.6), 0.0, 1.0)
+	return clampf((t - freezer_warn * 0.6) / (freezer_limit - freezer_warn * 0.6), 0.0, 1.0)
 
 
 ## Don't look into the mother's pram. Occluders (the counter) block the look.
@@ -124,9 +132,9 @@ func _check_drowned() -> float:
 		var cu := c as Customer
 		if cu.def.get("rule", "") != "drowned" or cu.state == Customer.S.GONE or cu.state == Customer.S.LEAVING:
 			continue
-		if cu.waited > DROWNED_WARN:
+		if cu.waited > DROWNED_WARN + drowned_extra:
 			_warn("drowned")
-		if cu.waited >= DROWNED_LIMIT:
+		if cu.waited >= DROWNED_LIMIT + drowned_extra:
 			_violate("drowned")
 		worst = maxf(worst, clampf((cu.waited - DROWNED_WARN * 0.7) / (DROWNED_LIMIT - DROWNED_WARN * 0.7), 0.0, 1.0))
 	return worst
