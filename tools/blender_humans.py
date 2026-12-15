@@ -53,15 +53,39 @@ LOOKS = {
     "halloway": dict(macro=dict(gender=1.0, age=0.8, weight=0.55, muscle=0.4, height=0.7),
                      skin="old_caucasian_male", hair="short03", eyebrows="eyebrow003",
                      clothes=["male_elegantsuit01", "shoes06"], grade=dict(desat=0.85, tint=(0.7, 0.82, 0.95), dark=0.85)),
+    # The bride: still in white, decades later. Walks as if the music never stopped.
+    "bride": dict(macro=dict(gender=0.0, age=0.4, weight=0.3, muscle=0.25, height=0.55),
+                  skin="young_caucasian_female", hair="long01", eyebrows="eyebrow002",
+                  clothes=["female_elegantsuit01", "shoes03"], grade=dict(desat=0.9, tint=(0.88, 0.9, 0.95), dark=0.92),
+                  cloth_grade=dict(desat=1.0, tint=(1.0, 0.98, 0.94), dark=0.35, lift=0.6)),
+    # The mother: pushes an empty pram. Do not look in it.
+    "mother": dict(macro=dict(gender=0.0, age=0.5, weight=0.5, muscle=0.3, height=0.5),
+                   skin="middleage_caucasian_female", hair="bob01", eyebrows="eyebrow002",
+                   clothes=["female_casualsuit02", "shoes03"], grade=dict(desat=0.85, tint=(0.9, 0.9, 0.86), dark=0.88)),
+    # The counting man: neat, bald, exact. He counts everything, including you.
+    "counting_man": dict(macro=dict(gender=1.0, age=0.75, weight=0.35, muscle=0.3, height=0.6),
+                         skin="old_caucasian_male", hair=None, eyebrows="eyebrow001",
+                         clothes=["male_casualsuit05", "shoes02"], grade=dict(desat=0.8, tint=(0.92, 0.9, 0.86), dark=0.9)),
+    # The drowned boy: blue-grey, soaked through, leaving puddles.
+    "drowned": dict(macro=dict(gender=1.0, age=0.12, weight=0.4, muscle=0.35, height=0.55),
+                    skin="young_caucasian_male2", hair="short01", eyebrows=None,
+                    clothes=["male_casualsuit03", "shoes04"], grade=dict(desat=0.85, tint=(0.72, 0.85, 0.95), dark=0.8),
+                    cloth_grade=dict(desat=0.7, tint=(0.7, 0.82, 0.9), dark=0.42)),
+    # The mail carrier: delivers letters addressed to you, postmarked tomorrow.
+    "mail_carrier": dict(macro=dict(gender=1.0, age=0.55, weight=0.6, muscle=0.5, height=0.65),
+                         skin="middleage_caucasian_male", hair="short03", eyebrows="eyebrow003",
+                         clothes=["male_worksuit01", "shoes01", "fedora_cocked"],
+                         grade=dict(desat=0.8, tint=(0.9, 0.9, 0.88), dark=0.88),
+                         cloth_grade=dict(desat=0.8, tint=(0.55, 0.66, 0.9), dark=0.75)),
 }
 
 
-def grade_image(img, desat, tint, dark):
-    """Corpse grading: drain colour, cool it, darken."""
+def grade_image(img, desat, tint, dark, lift=0.0):
+    """Corpse grading: drain colour, cool it, darken. lift adds a floor (bleaches toward white)."""
     px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
     lum = px[:, :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
     rgb = px[:, :3] * (1 - desat) + lum[:, None] * desat
-    rgb = np.clip(rgb * np.array(tint, dtype=np.float32) * dark, 0, 1)
+    rgb = np.clip(rgb * np.array(tint, dtype=np.float32) * dark + lift, 0, 1)
     px[:, :3] = rgb
     img.pixels[:] = px.ravel()
     img.update()
@@ -220,10 +244,21 @@ def build(look):
             img.scale(cap, max(1, int(img.size[1] * cap / img.size[0])))
     if skin_img:
         grade_image(skin_img, **spec["grade"])
-    # Clothes and hair: worn, dirty, drained. Nothing in this store is new.
+    # Clothes and hair: worn, dirty, drained. Nothing in this store is new. A look can give
+    # its clothes their own grade (the bride's white, the carrier's postal blue).
+    cloth_imgs = set()
+    for o in bpy.data.objects:
+        if o.type == "MESH" and any(k in o.name for k in spec["clothes"]):
+            for slot in o.material_slots:
+                if slot.material and slot.material.use_nodes:
+                    for n in slot.material.node_tree.nodes:
+                        if n.type == "TEX_IMAGE" and n.image:
+                            cloth_imgs.add(n.image.name)
+    default = dict(desat=0.55, tint=(0.92, 0.9, 0.84), dark=spec.get("cloth_dark", 0.55))
     for img in bpy.data.images:
         if img != skin_img and img.has_data and img.size[0] > 0 and "normal" not in img.name.lower():
-            grade_image(img, desat=0.55, tint=(0.92, 0.9, 0.84), dark=spec.get("cloth_dark", 0.55))
+            g = spec.get("cloth_grade", default) if img.name in cloth_imgs else default
+            grade_image(img, **g)
     if spec.get("faceless"):
         eyes = [o for o in bpy.data.objects if o.type == "MESH" and o != proxy and ("eye" in o.name.lower() or o.name.endswith("low-poly"))]
         for o in eyes:

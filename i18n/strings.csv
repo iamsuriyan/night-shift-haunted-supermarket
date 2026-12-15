@@ -140,3 +140,22 @@ SET_VOLUME,Volume
 SET_NOTE,"none of this will save you"
 SET_DONE,FILE IT
 PAUSE_SETTINGS,SETTINGS
+RULE_STROLLER,Never look into the stroller.
+RULE_COUNTING,"Scan the counting man's items in the order he set them down, nearest the scanner first."
+RULE_DROWNED,Do not keep the wet boy waiting.
+CUST_NAME_BRIDE,THE BRIDE
+CUST_NAME_MOTHER,THE MOTHER
+CUST_NAME_COUNTING_MAN,THE COUNTING MAN
+CUST_NAME_DROWNED_BOY,THE WET BOY
+CUST_NAME_MAIL_CARRIER,THE MAIL CARRIER
+CUST_BRIDE,"She is still holding the bouquet. Every flower is dead. ""He said he'd meet me here."""
+CUST_MOTHER,"""Shh. Don't wake him."" Something under the blanket isn't breathing. Don't look."
+CUST_COUNTING,"""One. Two. Three."" He counts the items. Then he counts your fingers."
+CUST_DROWNED,Water runs off him and pools on the floor. He's shivering. He won't wait long.
+CUST_MAIL,"""Letter for you."" It has your name on it, in your handwriting. Postmarked tomorrow."
+WARN_STROLLER,"Don't look in the stroller."
+WARN_COUNTING,"He's counting. Nearest first."
+WARN_DROWNED,"The water's rising. Serve him, now."
+DEATH_STROLLER,You looked. It looked back.
+DEATH_COUNTING,"He lost count. So he started on you."
+DEATH_DROWNED,You kept him waiting. Now you're both under.

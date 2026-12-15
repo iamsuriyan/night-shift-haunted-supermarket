@@ -11,6 +11,10 @@ const GAZE_LIMIT := 1.1 ## seconds of looking at a flickering monitor
 const GAZE_ANGLE := 24.0 ## degrees from view centre that counts as "looking"
 const FREEZER_WARN := 12.0
 const FREEZER_LIMIT := 22.0
+const STROLLER_LIMIT := 1.4 ## seconds looking into the pram
+const STROLLER_ANGLE := 16.0
+const DROWNED_WARN := 30.0 ## seconds the drowned boy will wait
+const DROWNED_LIMIT := 48.0
 
 var scene: NightScene
 var active: Array = []
@@ -18,6 +22,7 @@ var _gaze := 0.0
 var _warned := {}
 var _done := false
 var _heart_t := 0.0
+var _pram_gaze := 0.0
 
 
 func setup(rule_ids: Array) -> void:
@@ -40,6 +45,10 @@ func _process(delta: float) -> void:
 		danger = maxf(danger, _check_monitors(delta))
 	if has("freezer"):
 		danger = maxf(danger, _check_freezer())
+	if has("stroller"):
+		danger = maxf(danger, _check_stroller(delta))
+	if has("drowned"):
+		danger = maxf(danger, _check_drowned())
 	scene.fx.set_param("danger", danger)
 	# Heartbeat quickens with danger.
 	if danger > 0.15:
@@ -84,6 +93,45 @@ func _check_freezer() -> float:
 	return clampf((t - FREEZER_WARN * 0.6) / (FREEZER_LIMIT - FREEZER_WARN * 0.6), 0.0, 1.0)
 
 
+## Don't look into the mother's pram. Occluders (the counter) block the look.
+func _check_stroller(delta: float) -> float:
+	var cam := scene.player.camera
+	var fwd := -cam.global_basis.z
+	var looking := false
+	for c in get_tree().get_nodes_in_group("customers"):
+		var cu := c as Customer
+		if cu.body.pram == null or cu.state == Customer.S.GONE:
+			continue
+		var p: Vector3 = cu.body.pram.global_position + Vector3(0, 0.7, 0)
+		var to := p - cam.global_position
+		if to.length() > 5.0 or rad_to_deg(fwd.angle_to(to.normalized())) > STROLLER_ANGLE:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(cam.global_position, p, 1, [cu.get_rid()])
+		if scene.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			looking = true
+	_pram_gaze = _pram_gaze + delta if looking else maxf(0.0, _pram_gaze - delta)
+	if _pram_gaze > 0.35:
+		_warn("stroller")
+	if _pram_gaze >= STROLLER_LIMIT:
+		_violate("stroller")
+	return clampf(_pram_gaze / STROLLER_LIMIT, 0.0, 1.0)
+
+
+## Don't keep the drowned boy waiting: the water rises while he does.
+func _check_drowned() -> float:
+	var worst := 0.0
+	for c in get_tree().get_nodes_in_group("customers"):
+		var cu := c as Customer
+		if cu.def.get("rule", "") != "drowned" or cu.state == Customer.S.GONE or cu.state == Customer.S.LEAVING:
+			continue
+		if cu.waited > DROWNED_WARN:
+			_warn("drowned")
+		if cu.waited >= DROWNED_LIMIT:
+			_violate("drowned")
+		worst = maxf(worst, clampf((cu.waited - DROWNED_WARN * 0.7) / (DROWNED_LIMIT - DROWNED_WARN * 0.7), 0.0, 1.0))
+	return worst
+
+
 func _on_flicker_start() -> void:
 	if not _done:
 		Sfx.loop("static", -4.0, scene.store, scene.store.monitors.global_position + Vector3(0, 0.3, 0))
@@ -101,6 +149,9 @@ func _on_item_scanned(product: String, customer: Node, scan_count: int) -> void:
 		_violate("faceless")
 	elif has("vampire") and c.def.get("rule", "") == "vampire" and not ProductDB.get_def(product).get("red_drink", false):
 		_violate("vampire")
+	elif has("counting") and c.def.get("rule", "") == "counting" and scan_count == 1 \
+			and not scene.station.last_scan_in_order:
+		_violate("counting")
 
 
 func _on_customer_left(customer: Node) -> void:

@@ -402,6 +402,50 @@ def entrance_leaf(mats, hours):
     return m.finish("entrance_leaf_l" if hours else "entrance_leaf_r", [mats[0], mats[3], mats[2]])
 
 
+# ---------------------------------------------------------------- pram
+
+def pram(mats):
+    """An old-fashioned pram. Origin at the floor under its centre; the handle is at -z (the
+    mother walks behind it), the hood over the -z half. The bassinet is empty and black."""
+    m = Mesh()
+    # Bassinet: a deep tub, open on top, black inside.
+    x, z0, z1, y0, y1 = 0.24, -0.38, 0.38, 0.42, 0.78
+    m.box((-x, y0, z0), (x, y1, z1), {}, default=PLASTIC, skip=("+y",))
+    m.plane((-x + 0.02, y1 - 0.02, z1 - 0.02), (1, 0, 0), (0, 0, -1), 2 * x - 0.04, z1 - z0 - 0.04, (8, 840, 20, 852))
+    # Rim.
+    m.box((-x - 0.015, y1, z0 - 0.015), (x + 0.015, y1 + 0.02, z1 + 0.015), {}, default=STEEL, skip=("-y",))
+    # Hood: a half barrel over the back half.
+    n = 8
+    r = x + 0.01
+    for k in range(n):
+        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+        p0 = (math.cos(a0) * r, y1 + math.sin(a0) * r * 0.9)
+        p1 = (math.cos(a1) * r, y1 + math.sin(a1) * r * 0.9)
+        # Outside surface.
+        m.quad((p1[0], p1[1], z0), (p0[0], p0[1], z0), (p0[0], p0[1], 0.02), (p1[0], p1[1], 0.02), PLASTIC)
+        # Inside surface (seen from under the hood).
+        m.quad((p0[0] * 0.97, y1 + (p0[1] - y1) * 0.97, z0), (p1[0] * 0.97, y1 + (p1[1] - y1) * 0.97, z0),
+               (p1[0] * 0.97, y1 + (p1[1] - y1) * 0.97, 0.02), (p0[0] * 0.97, y1 + (p0[1] - y1) * 0.97, 0.02), PLASTIC)
+    # Back of the hood.
+    for k in range(n):
+        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+        m.quad((0, y1, z0 - 0.001), (math.cos(a0) * r, y1 + math.sin(a0) * r * 0.9, z0 - 0.001),
+               (math.cos(a1) * r, y1 + math.sin(a1) * r * 0.9, z0 - 0.001), (0, y1, z0 - 0.001), PLASTIC)
+    # Chassis, springs and wheels.
+    for sx in (-1, 1):
+        m.box((sx * 0.2 - 0.012, 0.16, -0.36), (sx * 0.2 + 0.012, 0.18, 0.36), {}, default=STEEL)
+        for zz in (-0.3, 0.3):
+            m.cylinder((sx * 0.2, 0.18, zz), (sx * 0.2, y0, zz), 0.01, STEEL)
+            m.cylinder((sx * 0.27, 0.16, zz), (sx * 0.31, 0.16, zz), 0.16, PLASTIC, n=16)
+            m.cylinder((sx * 0.2, 0.16, zz), (sx * 0.27, 0.16, zz), 0.008, STEEL)
+    # Handle: two struts up and back, and a bar.
+    for sx in (-1, 1):
+        m.box((sx * 0.2 - 0.012, y1 - 0.1, z0 - 0.02), (sx * 0.2 + 0.012, 1.0, z0 - 0.0), {}, default=STEEL)
+        m.box((sx * 0.2 - 0.012, 0.96, z0 - 0.3), (sx * 0.2 + 0.012, 1.0, z0 - 0.02), {}, default=STEEL)
+    m.cylinder((-0.23, 0.98, z0 - 0.3), (0.23, 0.98, z0 - 0.3), 0.018, PLASTIC)
+    return m.finish("pram", [mats[0]])
+
+
 # ---------------------------------------------------------------- troffer
 
 def troffer(mats):
@@ -436,7 +480,7 @@ def main():
     mats = make_materials()
     for name, fn in (("gondola", gondola), ("checkout", checkout), ("troffer", troffer),
                      ("monitor_bank", monitor_bank), ("freezer_door", freezer_door),
-                     ("entrance_frame", entrance_frame),
+                     ("entrance_frame", entrance_frame), ("pram", pram),
                      ("entrance_leaf_l", lambda ms: entrance_leaf(ms, True)),
                      ("entrance_leaf_r", lambda ms: entrance_leaf(ms, False))):
         ob = fn(mats)

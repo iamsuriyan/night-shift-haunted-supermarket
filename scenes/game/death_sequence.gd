@@ -9,6 +9,9 @@ const WHO := {
 	"faceless": "faceless",
 	"vampire": "vampire",
 	"bones": "skeleton",
+	"stroller": "mother",
+	"counting": "counting_man",
+	"drowned": "drowned",
 }
 
 var scene: NightScene

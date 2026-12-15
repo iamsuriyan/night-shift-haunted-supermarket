@@ -21,6 +21,7 @@ var basket: Array[String] = []
 var missing := 0
 var queue_index := -1
 var patience := 120.0
+var waited := 0.0 ## seconds spent queued or at the counter
 var lost_bone := false ## skeleton: a bone is lying somewhere in the aisles
 var bone_returned := false
 
@@ -190,6 +191,7 @@ func _physics_process(delta: float) -> void:
 	if state in [S.QUEUED, S.AT_COUNTER, S.PAYING]:
 		body.look_at_point(manager.player_head_position(), 1.0 if state != S.QUEUED else 0.5)
 		patience -= delta
+		waited += delta
 	if _wait > 0.0:
 		_wait -= delta
 		body.walking = false
@@ -217,6 +219,6 @@ func _physics_process(delta: float) -> void:
 	dir.y = 0
 	if dir.length() > 0.01:
 		dir = dir.normalized()
-		global_position += dir * _speed * delta
+		global_position += dir * _speed * body.move_factor * delta
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 0.2)
 		body.walking = true

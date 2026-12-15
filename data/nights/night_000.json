@@ -4,7 +4,7 @@
 	"quota": 500,
 	"prep_seconds": 3,
 	"seconds_per_hour": 30,
-	"rules": ["monitors", "freezer", "faceless", "vampire", "bones"],
+	"rules": ["monitors", "freezer", "faceless", "vampire", "bones", "stroller", "counting", "drowned"],
 	"stock": {"milk": 2, "bread": 2, "peaches": 2, "red_soda": 2, "tomato_juice": 1, "cherry_cola": 1,
 		"water": 1, "cereal": 2, "candles": 2, "salt": 2, "matches": 1, "liver": 1, "bone_broth": 2, "eggs": 2},
 	"events": [

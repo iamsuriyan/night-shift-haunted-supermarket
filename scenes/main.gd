@@ -56,11 +56,13 @@ func _debug_shot(which: String) -> void:
 			n.auto_pause = false
 			n.director.time_scale = 0.0
 			var looks := ["pale_man", "ghost", "vampire", "skeleton", "faceless", "halloway"]
+			if OS.get_cmdline_user_args().has("--new"):
+				looks = ["bride", "mother", "counting_man", "drowned", "mail_carrier"]
 			for i in looks.size():
 				var m := Mannequin.new()
 				n.add_child(m)
 				m.build(looks[i])
-				m.position = Vector3(-2.9 + i * 1.15, 0, 3.6)
+				m.position = Vector3(-2.9 + i * 1.3, 0, 3.6)
 				m.rotation.y = -PI / 2
 				m.walking = true
 				m.speed = 1.1

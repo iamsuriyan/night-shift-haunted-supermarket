@@ -18,6 +18,8 @@ var ui: RegisterUI
 var active := false
 var current: Customer
 var items: Array[ItemNode] = []
+var placed: Array[ItemNode] = [] ## everything the current customer set down, in order
+var last_scan_in_order := true ## was the latest first-scan the earliest unscanned item?
 var lines: Array[String] = []
 var total := 0
 var phase := "idle" ## idle | scanning | paying
@@ -61,6 +63,8 @@ func _on_customer_at_counter(c: Customer) -> void:
 	current = c
 	c.state = Customer.S.AT_COUNTER
 	phase = "scanning"
+	placed.clear()
+	last_scan_in_order = true
 	lines.clear()
 	total = 0
 	var n := c.basket.size()
@@ -68,12 +72,19 @@ func _on_customer_at_counter(c: Customer) -> void:
 		var it := ItemNode.new()
 		it.setup(c.basket[i])
 		# Two columns filling from the scanner end, so items stay clear of the register panel.
-		var z := minf(Store.BELT_Z.x + 0.2 + (i / 2) * 0.3, Store.BELT_Z.y - 0.12)
+		# Some customers (the counting man) set things down single file, nearest first.
+		var single: bool = c.def.get("single_file", false)
+		var row := i if single else i / 2
+		var z := minf(Store.BELT_Z.x + 0.2 + row * (0.24 if single else 0.3), Store.BELT_Z.y - 0.12)
 		var x := (Store.COUNTER_X.x + 0.3 if i % 2 == 0 else Store.COUNTER_X.y - 0.3) + randf_range(-0.05, 0.05)
+		if single:
+			x = (Store.COUNTER_X.x + Store.COUNTER_X.y) / 2.0
+		it.order = i
 		it.position = Vector3(x, Store.COUNTER_TOP, z)
 		it.rotation.y = randf_range(-0.4, 0.4)
 		add_child(it)
 		items.append(it)
+		placed.append(it)
 	if n == 0:
 		EventBus.show_message.emit("MSG_NOTHING_TO_BUY")
 	_refresh_ui()
@@ -144,6 +155,11 @@ func touch_up(_screen_pos: Vector2) -> void:
 
 func _scan(it: ItemNode) -> void:
 	it.scans += 1
+	if it.scans == 1:
+		last_scan_in_order = true
+		for other in placed:
+			if other != it and other.order < it.order and other.scans == 0:
+				last_scan_in_order = false
 	it.set_scanned_look(true)
 	lines.append(it.product)
 	total += ProductDB.price(it.product)

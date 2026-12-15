@@ -20,12 +20,20 @@ var speed := 1.1 ## metres per second while walking (set by Customer): drives th
 ## stiff_arms: arms hang without swinging.
 const GAITS := {
 	"default": {"stride": 1.35, "hip": 0.42, "knee": 0.95, "arm": 0.32, "elbow": 0.28, "bob": 0.022,
-		"sway": 0.05, "lean": 0.04, "hunch": 0.0, "jerky": 0.0, "glide": 0.0, "limp": 0.0, "stiff_arms": 0.0},
+		"sway": 0.05, "lean": 0.04, "hunch": 0.0, "jerky": 0.0, "glide": 0.0, "limp": 0.0, "stiff_arms": 0.0,
+		"hesitate": 0.0, "count": 1.0, "push": 0.0},
 	"pale_man": {"arm": 0.12, "stiff_arms": 0.6, "lean": 0.07},
 	"ghost": {"glide": 1.0, "bob": 0.0, "sway": 0.02, "arm": 0.0, "stiff_arms": 1.0, "lean": -0.02},
 	"vampire": {"stride": 1.7, "hip": 0.38, "knee": 0.7, "arm": 0.0, "stiff_arms": 1.0, "bob": 0.01, "sway": 0.02, "lean": -0.03},
 	"skeleton": {"stride": 1.1, "hip": 0.5, "knee": 1.1, "arm": 0.55, "elbow": 0.5, "bob": 0.04, "sway": 0.09, "jerky": 1.0},
 	"faceless": {"stride": 0.75, "hip": 0.45, "knee": 1.0, "arm": 0.45, "elbow": 0.3, "bob": 0.02, "sway": 0.06},
+	"bride": {"stride": 1.0, "hip": 0.3, "knee": 0.6, "arm": 0.0, "stiff_arms": 1.0, "bob": 0.008, "sway": 0.02,
+		"hesitate": 0.9},
+	"mother": {"stride": 1.2, "arm": 0.0, "push": 1.0, "lean": 0.1},
+	"counting_man": {"stride": 1.2, "arm": 0.25, "elbow": 0.1, "sway": 0.02, "hesitate": 0.5, "count": 4.0},
+	"drowned": {"stride": 0.7, "hip": 0.3, "knee": 0.5, "arm": 0.05, "stiff_arms": 0.8, "bob": 0.03, "sway": 0.1,
+		"lean": 0.12, "hunch": 0.15, "limp": 0.3},
+	"mail_carrier": {"stride": 1.45, "arm": 0.38},
 	"halloway": {"stride": 0.8, "hip": 0.26, "knee": 0.7, "arm": 0.1, "elbow": 0.6, "bob": 0.012, "sway": 0.07,
 		"lean": 0.16, "hunch": 0.3, "limp": 0.6},
 }
@@ -33,6 +41,10 @@ const GAITS := {
 var _gait := {}
 var _phase := 0.0
 var _walk_w := 0.0 ## 0 standing .. 1 walking, eased so starts and stops blend
+var _hold := 0.0 ## seconds left in a hesitation (bride, counting man): stands still mid-walk
+var _steps := 0
+var move_factor := 1.0 ## the Customer scales its speed by this, so pauses don't slide
+var pram: Node3D ## the mother's pram
 var head: Node3D ## proxy node: rotation.x / .y / .z add to the head bone (kept for old callers)
 
 var _sk: Skeleton3D
@@ -54,6 +66,10 @@ const EYES := {
 	"ghost": [Color(0.85, 0.88, 0.9), Color(0.7, 0.8, 0.9), 0.8],
 	"vampire": [Color(0.25, 0.0, 0.0), Color(0.9, 0.05, 0.02), 1.4],
 	"halloway": [Color(0.8, 0.88, 0.95), Color(0.5, 0.65, 0.8), 0.5],
+	"bride": [Color(0.02, 0.02, 0.02), Color.BLACK, 0.0],
+	"mother": [Color(0.75, 0.75, 0.72), Color(0.3, 0.3, 0.28), 0.3],
+	"drowned": [Color(0.7, 0.8, 0.82), Color(0.35, 0.5, 0.55), 0.4],
+	"counting_man": [Color(0.05, 0.05, 0.05), Color.BLACK, 0.0],
 }
 
 
@@ -110,6 +126,10 @@ func build(look_id: String) -> void:
 				m3.set_surface_override_material(s, m)
 				_mats.append(m)
 	_dress_eyes()
+	if look == "mother":
+		pram = (load("res://assets/models/fixtures/pram.glb") as PackedScene).instantiate()
+		pram.position = Vector3(0, 0, 1.1)
+		add_child(pram)
 	if look == "ghost":
 		set_alpha(0.55)
 		for m in _mats:
@@ -157,9 +177,26 @@ func _process(delta: float) -> void:
 		_twitch = randf_range(0.18, 0.35) * (1.0 if randf() < 0.5 else -1.0)
 	_twitch = move_toward(_twitch, 0.0, delta * 1.2)
 	_walk_w = move_toward(_walk_w, 1.0 if walking else 0.0, delta * 3.0)
-	if walking:
+	move_factor = 1.0
+	if _hold > 0.0:
+		_hold -= delta
+		move_factor = 0.0
+	elif walking:
 		# The step cycle follows distance covered, so feet plant instead of skating.
+		var before := int(_phase / PI)
 		_phase = fmod(_phase + speed * delta / _gait.stride * TAU, TAU)
+		if int(_phase / PI) != before:
+			_steps += 1
+			# Hesitating gaits stop after every `count` steps: the bride as if the music
+			# paused, the counting man to finish counting.
+			if _gait.hesitate > 0.0 and _steps % int(_gait.count) == 0:
+				_hold = _gait.hesitate * randf_range(0.8, 1.3)
+	if pram:
+		# Pushed ahead while walking; parked at her side while she waits.
+		var front := Vector3(0, 0, 1.1)
+		var side := Vector3(-0.75, 0, 0.35)
+		pram.position = pram.position.lerp(front if walking else side, minf(1.0, delta * 2.0))
+		pram.rotation.y = lerp_angle(pram.rotation.y, 0.0 if walking else 0.35, minf(1.0, delta * 2.0))
 	if _sk:
 		_pose(_t)
 
@@ -220,6 +257,8 @@ func _pose(t: float) -> void:
 		var mirror: float = side[2]
 		_rot("upperarm_" + side[0], Vector3.BACK, mirror * deg_to_rad(ARM_DROP))
 		var arm: float = g.arm * w * s * (1.0 - g.stiff_arms * 0.7)
+		# Pushing (the pram): both arms reach forward to the handle.
+		arm -= g.push * w * 0.75
 		_rot("upperarm_" + side[0], Vector3.RIGHT, arm + 0.04)
 		# The rig's rest pose already bends the elbow ~44 deg: straighten to a natural hang
 		# (+X swings the forearm back), keeping a slight bend that deepens on the back-swing.

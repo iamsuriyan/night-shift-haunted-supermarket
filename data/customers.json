@@ -1,27 +1,182 @@
 {
 	"regular": {
-		"look": "pale_man", "speed": 1.15, "items": [2, 4],
-		"pool": ["milk", "bread", "eggs", "water", "cereal", "salt", "matches", "candles"],
-		"pay": "cash", "patience": 120, "line": "CUST_REGULAR"
+		"look": "pale_man",
+		"speed": 1.15,
+		"items": [
+			2,
+			4
+		],
+		"pool": [
+			"milk",
+			"bread",
+			"eggs",
+			"water",
+			"cereal",
+			"salt",
+			"matches",
+			"candles"
+		],
+		"pay": "cash",
+		"patience": 120,
+		"line": "CUST_REGULAR"
 	},
 	"widow": {
-		"look": "ghost", "speed": 0.75, "items": [1, 3],
-		"pool": ["candles", "peaches", "bread", "salt"],
-		"pay": "old_coins", "patience": 160, "line": "CUST_WIDOW"
+		"look": "ghost",
+		"speed": 0.75,
+		"items": [
+			1,
+			3
+		],
+		"pool": [
+			"candles",
+			"peaches",
+			"bread",
+			"salt"
+		],
+		"pay": "old_coins",
+		"patience": 160,
+		"line": "CUST_WIDOW"
 	},
 	"tall_gentleman": {
-		"look": "vampire", "speed": 1.0, "items": [2, 4],
-		"pool": ["red_soda", "tomato_juice", "cherry_cola"], "trap": ["liver"],
-		"pay": "exact", "patience": 100, "line": "CUST_VAMPIRE", "rule": "vampire"
+		"look": "vampire",
+		"speed": 1.0,
+		"items": [
+			2,
+			4
+		],
+		"pool": [
+			"red_soda",
+			"tomato_juice",
+			"cherry_cola"
+		],
+		"trap": [
+			"liver"
+		],
+		"pay": "exact",
+		"patience": 100,
+		"line": "CUST_VAMPIRE",
+		"rule": "vampire"
 	},
 	"bone_man": {
-		"look": "skeleton", "speed": 0.9, "items": [1, 3],
-		"pool": ["bone_broth", "milk", "salt", "eggs"],
-		"pay": "cash", "patience": 140, "line": "CUST_SKELETON", "drops_bones": 1
+		"look": "skeleton",
+		"speed": 0.9,
+		"items": [
+			1,
+			3
+		],
+		"pool": [
+			"bone_broth",
+			"milk",
+			"salt",
+			"eggs"
+		],
+		"pay": "cash",
+		"patience": 140,
+		"line": "CUST_SKELETON",
+		"drops_bones": 1
 	},
 	"faceless": {
-		"look": "faceless", "speed": 0.65, "items": [1, 2],
-		"pool": ["peaches", "cereal"],
-		"pay": "cash", "patience": 200, "line": "CUST_FACELESS", "rule": "faceless"
+		"look": "faceless",
+		"speed": 0.65,
+		"items": [
+			1,
+			2
+		],
+		"pool": [
+			"peaches",
+			"cereal"
+		],
+		"pay": "cash",
+		"patience": 200,
+		"line": "CUST_FACELESS",
+		"rule": "faceless"
+	},
+	"bride": {
+		"look": "bride",
+		"speed": 0.7,
+		"items": [
+			1,
+			2
+		],
+		"pool": [
+			"candles",
+			"matches",
+			"peaches"
+		],
+		"pay": "old_coins",
+		"patience": 180,
+		"line": "CUST_BRIDE"
+	},
+	"mother": {
+		"look": "mother",
+		"speed": 0.85,
+		"items": [
+			2,
+			3
+		],
+		"pool": [
+			"milk",
+			"bread",
+			"eggs",
+			"water"
+		],
+		"pay": "cash",
+		"patience": 150,
+		"line": "CUST_MOTHER",
+		"rule": "stroller"
+	},
+	"counting_man": {
+		"look": "counting_man",
+		"speed": 0.9,
+		"items": [
+			3,
+			5
+		],
+		"pool": [
+			"salt",
+			"matches",
+			"candles",
+			"water",
+			"eggs",
+			"bread"
+		],
+		"pay": "exact",
+		"patience": 160,
+		"line": "CUST_COUNTING",
+		"rule": "counting",
+		"single_file": true
+	},
+	"drowned_boy": {
+		"look": "drowned",
+		"speed": 0.6,
+		"items": [
+			1,
+			2
+		],
+		"pool": [
+			"water",
+			"cereal",
+			"milk"
+		],
+		"pay": "cash",
+		"patience": 200,
+		"line": "CUST_DROWNED",
+		"rule": "drowned"
+	},
+	"mail_carrier": {
+		"look": "mail_carrier",
+		"speed": 1.3,
+		"items": [
+			1,
+			2
+		],
+		"pool": [
+			"water",
+			"bread",
+			"matches"
+		],
+		"pay": "cash",
+		"patience": 90,
+		"line": "CUST_MAIL"
 	}
 }

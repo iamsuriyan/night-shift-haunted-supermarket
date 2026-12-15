@@ -2,7 +2,7 @@ extends Node
 ## Headless gameplay integration tests on the all-systems test night (night 0).
 ## Run: godot --headless res://tests/test_gameplay.tscn
 
-const EXPECTED_CHECKS := 26
+const EXPECTED_CHECKS := 33
 var failures := 0
 var checks := 0
 var scene: NightScene
@@ -72,7 +72,7 @@ func _ready() -> void:
 ## Every authored night must reference only things that exist.
 func validate_nights() -> void:
 	const EVENT_TYPES := ["customer", "flicker", "subtitle", "sound", "lights_out", "freezer_ajar"]
-	const RULES := ["monitors", "freezer", "faceless", "vampire", "bones"]
+	const RULES := ["monitors", "freezer", "faceless", "vampire", "bones", "stroller", "counting", "drowned"]
 	var cust: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/customers.json"))
 	var problems := []
 	var count := 0
@@ -235,5 +235,47 @@ func _run() -> void:
 	c.lost_bone = true
 	EventBus.customer_left.emit(c)
 	check(died[0] == "bones", "leaving with a lost bone violates the rule")
+
+	# --- Counting man: scan nearest-first; out of order kills ----------------
+	await new_scene()
+	died = [""]
+	scene.rules.violated.connect(func(r): died[0] = r)
+	c = await checkout(["salt", "matches", "water"], "counting_man")
+	var placed := scene.station.placed.duplicate()
+	check(placed.size() == 3 and placed[0].global_position.z < placed[2].global_position.z,
+		"his items lie single file, first nearest the scanner")
+	drag(placed[0], Store.BAG_Z.x + 0.5)
+	check(died[0] == "", "scanning his first item first is fine")
+	drag(placed[2], Store.BAG_Z.x + 0.5)
+	check(died[0] == "counting", "skipping ahead violates the counting rule")
+
+	# --- Stroller: looking into the pram kills --------------------------------
+	await new_scene()
+	died = [""]
+	scene.rules.violated.connect(func(r): died[0] = r)
+	c = scene.customers.spawn("mother")
+	await frames(3)
+	c.set_physics_process(false) # stand still for the test
+	c.global_position = scene.player.global_position + Vector3(0, 0, -2.8)
+	c.rotation.y = 0.0 # facing the player, pram between them
+	await frames(10)
+	check(c.body.pram != null, "the mother has a pram")
+	scene.player.rotation_degrees.y = 90.0
+	await frames(30)
+	check(died[0] == "", "not looking at the pram is safe")
+	scene.player.camera.look_at(c.body.pram.global_position + Vector3(0, 0.7, 0))
+	await frames(100)
+	check(died[0] == "stroller", "staring into the pram violates the rule")
+
+	# --- Drowned boy: kept waiting kills ---------------------------------------
+	await new_scene()
+	died = [""]
+	scene.rules.violated.connect(func(r): died[0] = r)
+	c = await checkout(["water"], "drowned_boy")
+	c.waited = RuleEngine.DROWNED_LIMIT - 1.0
+	await frames(10)
+	check(died[0] == "", "he waits a little")
+	await frames(70)
+	check(died[0] == "drowned", "kept waiting past the limit violates the rule")
 	scene.queue_free()
 	await frames(2)

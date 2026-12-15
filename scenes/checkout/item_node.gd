@@ -6,6 +6,7 @@ extends StaticBody3D
 
 var product := ""
 var scans := 0
+var order := 0 ## position in which the customer set it down
 var bagged := false
 var zone := "belt"
 var half_height := 0.05
