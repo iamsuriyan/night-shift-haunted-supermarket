@@ -48,6 +48,24 @@ func _debug_shot(which: String) -> void:
 				n.add_child(mi)
 				mi.position = Vector3(-4.0 + (i % 7) * 0.2 + 0.1, Store.COUNTER_TOP, 4.35 + (i / 7) * 0.9 + 0.5)
 			n._enter_register()
+		"walk":
+			# Side view of every look walking in place (for judging gaits).
+			GameState.night = 0
+			start_night()
+			var n: NightScene = current
+			n.auto_pause = false
+			n.director.time_scale = 0.0
+			var looks := ["pale_man", "ghost", "vampire", "skeleton", "faceless", "halloway"]
+			for i in looks.size():
+				var m := Mannequin.new()
+				n.add_child(m)
+				m.build(looks[i])
+				m.position = Vector3(-2.9 + i * 1.15, 0, 3.6)
+				m.rotation.y = -PI / 2
+				m.walking = true
+				m.speed = 1.1
+			n.player.global_position = Vector3(0, 0.1, 7.6)
+			n.player.rotation.y = 0
 		"lineup":
 			GameState.night = 0
 			start_night()

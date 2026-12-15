@@ -47,6 +47,7 @@ func _ready() -> void:
 	body = Mannequin.new()
 	add_child(body)
 	body.build(def.get("look", "pale_man"))
+	body.speed = _speed
 	var col := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.28

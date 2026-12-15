@@ -16,6 +16,7 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 16384.0
 	position = Vector3(0, 0, -0.5)
+	layers = 1 << (Monitors.FX_LAYER - 1) # the security cameras must not see this overlay
 
 
 func set_param(name: String, value: float) -> void:

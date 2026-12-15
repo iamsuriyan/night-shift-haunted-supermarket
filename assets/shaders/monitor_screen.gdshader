@@ -5,6 +5,8 @@ render_mode unshaded;
 
 uniform float flicker = 0.0;
 uniform float cam_id = 0.0;
+uniform sampler2D feed_tex : source_color, filter_linear;
+uniform bool has_feed = false;
 
 float hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -20,6 +22,14 @@ void fragment() {
 	feed += 0.08 * step(0.97, fract(uv.y * 3.0 - t * 0.2 + cam_id));
 	float scan = 0.85 + 0.15 * sin(uv.y * 240.0);
 	vec3 col = vec3(0.25, 0.85, 0.45) * feed * scan;
+	if (has_feed) {
+		// Live CCTV: washed-out colour, lifted blacks, a little sensor noise.
+		vec3 cam = texture(feed_tex, uv).rgb;
+		float lum = dot(cam, vec3(0.299, 0.587, 0.114));
+		cam = mix(vec3(lum), cam, 0.45) * 1.9 + 0.035;
+		cam += (hash(uv * 512.0 + t) - 0.5) * 0.05;
+		col = cam;
+	}
 	// Flicker: static + tearing + a dark figure silhouette in the middle of the frame.
 	float s = hash(floor(uv * vec2(160.0, 90.0)) + floor(t * 30.0));
 	float tear = step(0.5, fract(uv.y * 7.0 + t * 13.0));

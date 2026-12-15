@@ -211,6 +211,7 @@ func _on_clock(m: int) -> void:
 	if director and director.phase == NightDirector.Phase.PREP:
 		phase_text += "  ·  " + tr("HUD_PREP")
 	hud.set_clock(m, phase_text)
+	store.monitors.clock_minutes = m
 
 
 func _on_phase(p: int) -> void:

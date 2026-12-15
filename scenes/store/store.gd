@@ -268,9 +268,15 @@ func _build_checkout() -> void:
 	add_child(reg)
 	# Monitor bank on the far end of the counter, angled toward the cashier.
 	monitors = Monitors.new()
+	monitors.cameras = [
+		[Vector3(-6.4, 2.95, 9.4), Vector3(0.5, 0.6, -3.0), "SALES FLOOR"],
+		[Vector3(6.4, 2.95, -9.5), Vector3(1.0, 0.4, -2.0), "BACK / COOLER"],
+	]
 	monitors.name = "Monitors"
 	monitors.position = Vector3(-4.1, COUNTER_TOP, 3.35)
-	monitors.rotation_degrees.y = 150.0
+	# Screens face local +z: turn them toward the cashier's spot behind the counter.
+	var to_cashier := CASHIER_POINT - monitors.position
+	monitors.rotation.y = atan2(to_cashier.x, to_cashier.z)
 	add_child(monitors)
 	# Rule sheet taped to the wall behind the cashier's left shoulder.
 	var rules := Interactable.new()

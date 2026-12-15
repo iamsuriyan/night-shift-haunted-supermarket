@@ -7,10 +7,32 @@ extends Node3D
 
 const MODEL := "res://assets/models/customers/%s.glb"
 const ARM_DROP := 52.0 ## degrees from the exported A-pose down to the sides
+const ELBOW_REST := 0.766 ## the game_engine rig's rest elbow bend (rad)
 
 var look := "pale_man"
 var height := 1.75
 var walking := false
+var speed := 1.1 ## metres per second while walking (set by Customer): drives the step cycle
+
+## Gait per look. stride: metres per full cycle (two steps). hip/knee/arm/elbow: swing
+## amplitudes (rad). bob/sway: body motion. lean: forward lean; hunch: upper-back curl.
+## jerky: steps snap between poses (stop-motion). glide: legs barely move. limp: one leg drags.
+## stiff_arms: arms hang without swinging.
+const GAITS := {
+	"default": {"stride": 1.35, "hip": 0.42, "knee": 0.95, "arm": 0.32, "elbow": 0.28, "bob": 0.022,
+		"sway": 0.05, "lean": 0.04, "hunch": 0.0, "jerky": 0.0, "glide": 0.0, "limp": 0.0, "stiff_arms": 0.0},
+	"pale_man": {"arm": 0.12, "stiff_arms": 0.6, "lean": 0.07},
+	"ghost": {"glide": 1.0, "bob": 0.0, "sway": 0.02, "arm": 0.0, "stiff_arms": 1.0, "lean": -0.02},
+	"vampire": {"stride": 1.7, "hip": 0.38, "knee": 0.7, "arm": 0.0, "stiff_arms": 1.0, "bob": 0.01, "sway": 0.02, "lean": -0.03},
+	"skeleton": {"stride": 1.1, "hip": 0.5, "knee": 1.1, "arm": 0.55, "elbow": 0.5, "bob": 0.04, "sway": 0.09, "jerky": 1.0},
+	"faceless": {"stride": 0.75, "hip": 0.45, "knee": 1.0, "arm": 0.45, "elbow": 0.3, "bob": 0.02, "sway": 0.06},
+	"halloway": {"stride": 0.8, "hip": 0.26, "knee": 0.7, "arm": 0.1, "elbow": 0.6, "bob": 0.012, "sway": 0.07,
+		"lean": 0.16, "hunch": 0.3, "limp": 0.6},
+}
+
+var _gait := {}
+var _phase := 0.0
+var _walk_w := 0.0 ## 0 standing .. 1 walking, eased so starts and stops blend
 var head: Node3D ## proxy node: rotation.x / .y / .z add to the head bone (kept for old callers)
 
 var _sk: Skeleton3D
@@ -37,14 +59,17 @@ const EYES := {
 
 func build(look_id: String) -> void:
 	look = look_id
+	_gait = GAITS.default.duplicate()
+	_gait.merge(GAITS.get(look, {}), true)
 	var path := MODEL % look
 	if not ResourceLoader.exists(path):
 		path = MODEL % "pale_man"
 	_root = (load(path) as PackedScene).instantiate()
 	add_child(_root)
 	_sk = _root.find_children("*", "Skeleton3D", true, false)[0]
-	for n in ["pelvis", "spine_01", "spine_03", "neck_01", "head", "upperarm_l", "upperarm_r",
-			"lowerarm_l", "lowerarm_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]:
+	for n in ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "upperarm_l", "upperarm_r",
+			"lowerarm_l", "lowerarm_r", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r",
+			"clavicle_l", "clavicle_r"]:
 		_b[n] = _sk.find_bone(n)
 	head = Node3D.new()
 	add_child(head)
@@ -131,10 +156,12 @@ func _process(delta: float) -> void:
 		_twitch_t = randf_range(3.0, 9.0)
 		_twitch = randf_range(0.18, 0.35) * (1.0 if randf() < 0.5 else -1.0)
 	_twitch = move_toward(_twitch, 0.0, delta * 1.2)
+	_walk_w = move_toward(_walk_w, 1.0 if walking else 0.0, delta * 3.0)
+	if walking:
+		# The step cycle follows distance covered, so feet plant instead of skating.
+		_phase = fmod(_phase + speed * delta / _gait.stride * TAU, TAU)
 	if _sk:
 		_pose(_t)
-	if look == "ghost" and _root:
-		_root.position.y = 0.1 + sin(_t * 1.3) * 0.04
 
 
 ## Rotate a bone about a skeleton-space axis, on top of whatever its parent is doing.
@@ -151,22 +178,55 @@ func _rot(bone: String, axis: Vector3, angle: float) -> void:
 
 func _pose(t: float) -> void:
 	_sk.reset_bone_poses()
-	var swing := sin(t * 5.2) * 0.45 if walking else 0.0
-	# Breathing that's slightly too slow; an idle sway like something remembering how to stand.
-	_rot("spine_01", Vector3.RIGHT, sin(t * 0.9) * 0.02 + (0.05 if walking else 0.0))
-	_rot("spine_01", Vector3.BACK, sin(t * 0.6) * 0.015)
-	# Arms down from the A-pose, swinging stiffly opposite the legs.
-	_rot("upperarm_l", Vector3.BACK, -deg_to_rad(ARM_DROP))
-	_rot("upperarm_r", Vector3.BACK, deg_to_rad(ARM_DROP))
-	_rot("upperarm_l", Vector3.RIGHT, -swing * 0.5 + 0.05)
-	_rot("upperarm_r", Vector3.RIGHT, swing * 0.5 + 0.05)
-	_rot("lowerarm_l", Vector3.RIGHT, -0.12)
-	_rot("lowerarm_r", Vector3.RIGHT, -0.12)
-	_rot("thigh_l", Vector3.RIGHT, swing)
-	_rot("thigh_r", Vector3.RIGHT, -swing)
-	_rot("calf_l", Vector3.RIGHT, -maxf(0.0, -swing) * 0.9)
-	_rot("calf_r", Vector3.RIGHT, -maxf(0.0, swing) * 0.9)
-	# The neck: longer than it should be, the head cocked, turning to follow you.
+	var g := _gait
+	var w := _walk_w
+	var ph := _phase
+	if g.jerky > 0.0:
+		# Stop-motion: hold each of 8 poses per cycle, then snap to the next.
+		ph = floor(ph / TAU * 8.0) / 8.0 * TAU
+	var legs: float = w * (1.0 - g.glide)
+	var sl := sin(ph)            # left leg: +1 = fully forward
+	var sr := sin(ph + PI)
+	# --- Body: bob twice per cycle, sway over the planted foot, twist with the hips.
+	var bob: float = -g.bob * w * cos(2.0 * ph)
+	var float_y := 0.1 + sin(t * 1.3) * 0.04 if look == "ghost" else 0.0
+	_root.position.y = bob + float_y - (0.03 * g.hunch)
+	_rot("pelvis", Vector3.BACK, g.sway * legs * sl)
+	_rot("pelvis", Vector3.UP, 0.09 * legs * sl)
+	# Breathing that's slightly too slow, and an idle weight shift like something
+	# remembering how to stand.
+	var idle := 1.0 - w
+	_rot("spine_01", Vector3.BACK, idle * sin(t * 0.45) * 0.03)
+	_rot("spine_01", Vector3.RIGHT, g.lean * (0.5 + 0.5 * w) + sin(t * 0.9) * 0.015)
+	_rot("spine_02", Vector3.RIGHT, g.hunch * 0.5)
+	_rot("spine_03", Vector3.RIGHT, g.hunch * 0.6)
+	_rot("spine_03", Vector3.UP, -0.12 * legs * sl) # shoulders counter the hips
+	# --- Legs. Rotating about +X swings a hanging limb backward, so forward is negative.
+	var limp_r: float = 1.0 - g.limp * 0.5
+	for side in [["l", sl, 1.0], ["r", sr, limp_r]]:
+		var s: float = side[1]
+		var amp: float = side[2]
+		var thigh: float = -g.hip * amp * s * legs
+		# Knee folds while the leg swings through (s rising), nearly straight at heel strike.
+		var swing_phase := sin(ph + (0.0 if side[0] == "l" else PI) + PI * 0.55)
+		var knee: float = (0.06 + g.knee * amp * maxf(0.0, swing_phase) * 0.55) * legs + g.hunch * 0.25
+		_rot("thigh_" + side[0], Vector3.RIGHT, thigh - g.hunch * 0.15)
+		_rot("calf_" + side[0], Vector3.RIGHT, knee)
+		# Foot stays level-ish: undo thigh and knee, plus a toe-off flick.
+		_rot("foot_" + side[0], Vector3.RIGHT, -(thigh + knee) * 0.75 + 0.25 * legs * maxf(0.0, -s))
+	# --- Arms: down from the A-pose, swinging opposite the legs, elbows bending forward.
+	for side in [["l", sl, -1.0], ["r", sr, 1.0]]:
+		var s: float = side[1]
+		var mirror: float = side[2]
+		_rot("upperarm_" + side[0], Vector3.BACK, mirror * deg_to_rad(ARM_DROP))
+		var arm: float = g.arm * w * s * (1.0 - g.stiff_arms * 0.7)
+		_rot("upperarm_" + side[0], Vector3.RIGHT, arm + 0.04)
+		# The rig's rest pose already bends the elbow ~44 deg: straighten to a natural hang
+		# (+X swings the forearm back), keeping a slight bend that deepens on the back-swing.
+		var bend: float = 0.12 + g.elbow * w * (0.3 + 0.7 * maxf(0.0, s))
+		_rot("lowerarm_" + side[0], Vector3.RIGHT, ELBOW_REST - bend)
+	# --- Neck and head: longer than they should be, cocked, turning to follow you, and
+	# held level while the body bobs (the way a bird's head stays still).
 	var h: int = _b.get("head", -1)
 	if h >= 0:
 		_sk.set_bone_pose_position(h, _sk.get_bone_rest(h).origin * _neck_stretch)
@@ -174,7 +234,7 @@ func _pose(t: float) -> void:
 			var bi: int = _b.get(bone, -1)
 			if bi >= 0:
 				_sk.set_bone_pose_position(bi, _sk.get_bone_rest(bi).origin * _stretch[bone])
-		_rot("neck_01", Vector3.UP, _head_yaw * 0.4 + head.rotation.y)
+		_rot("neck_01", Vector3.UP, _head_yaw * 0.4 + head.rotation.y + 0.12 * legs * sl)
 		_rot("head", Vector3.UP, _head_yaw * 0.6)
-		_rot("head", Vector3.BACK, _tilt + _twitch + sin(t * 0.37) * 0.03 + head.rotation.z)
-		_rot("head", Vector3.RIGHT, 0.08 - head.rotation.x)
+		_rot("head", Vector3.BACK, _tilt + _twitch + sin(t * 0.37) * 0.03 + head.rotation.z - g.sway * legs * sl)
+		_rot("head", Vector3.RIGHT, 0.08 - head.rotation.x - g.hunch * 0.5 - g.lean * 0.6)

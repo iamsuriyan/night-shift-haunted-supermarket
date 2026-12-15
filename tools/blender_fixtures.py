@@ -303,26 +303,26 @@ def frustum(m, cx, cy, zf, zb, w, h, w2, h2, region):
 
 
 def monitor_bank(mats):
-    """Two CCTV monitors on a DVR deck. Origin at the deck's base centre, screens face +z.
-    Screen openings (0.38 x 0.28) are centred at (+-0.24, 0.24, 0.17): monitors.gd puts its
+    """Two slim 24-inch flat panels on stands, a mini PC and a keyboard. Origin at the
+    counter surface, between the stands; screens face +z (toward the cashier).
+    Screen glass (0.52 x 0.29) is centred at (+-0.28, 0.36, 0.012): monitors.gd puts its
     shader quads there."""
     m = Mesh()
-    # DVR deck with a grille and a lit REC panel strip on the front.
-    m.box((-0.5, 0.0, -0.22), (0.5, 0.05, 0.22), {"+z": (KICK, 0.5, None)}, default=PLASTIC)
-    for x in (-0.24, 0.24):
-        # Bezel: a frame around the screen opening, 4 cm deep.
-        ow, oh = 0.38, 0.28
-        W, H = 0.46, 0.36
-        cy = 0.24
-        z0, z1 = 0.13, 0.17
-        m.box((x - W / 2, cy - H / 2, z0), (x + W / 2, cy - oh / 2, z1), {}, default=PLASTIC)
-        m.box((x - W / 2, cy + oh / 2, z0), (x + W / 2, cy + H / 2, z1), {}, default=PLASTIC)
-        m.box((x - W / 2, cy - oh / 2, z0), (x - ow / 2, cy + oh / 2, z1), {}, default=PLASTIC)
-        m.box((x + ow / 2, cy - oh / 2, z0), (x + W / 2, cy + oh / 2, z1), {}, default=PLASTIC)
-        # Tube housing tapering back.
-        frustum(m, x, cy, z0, -0.2, W, H, 0.26, 0.2, PLASTIC)
-        # Feet.
-        m.box((x - 0.15, 0.05, -0.12), (x + 0.15, 0.065, 0.1), {}, default=PLASTIC)
+    for x in (-0.28, 0.28):
+        W, H, cy = 0.54, 0.31, 0.36
+        # Panel: thin black bezel shell, slightly thicker at the back where the electronics sit.
+        m.box((x - W / 2, cy - H / 2, -0.012), (x + W / 2, cy + H / 2, 0.01), {}, default=PLASTIC)
+        m.box((x - 0.17, cy - 0.11, -0.035), (x + 0.17, cy + 0.08, -0.012), {}, default=PLASTIC)
+        # Chin with a tiny power LED.
+        m.box((x - W / 2, cy - H / 2 - 0.018, -0.012), (x + W / 2, cy - H / 2, 0.012), {}, default=PLASTIC)
+        m.box((x + 0.22, cy - H / 2 - 0.012, 0.012), (x + 0.226, cy - H / 2 - 0.006, 0.014), {}, default=STEEL)
+        # Stand: neck and a flat oval-ish foot.
+        m.box((x - 0.03, 0.01, -0.06), (x + 0.03, cy - 0.06, -0.035), {}, default=STEEL)
+        m.box((x - 0.12, 0.0, -0.12), (x + 0.12, 0.012, 0.06), {}, default=STEEL)
+    # Mini PC behind, keyboard in front.
+    m.box((-0.08, 0.0, -0.3), (0.08, 0.05, -0.14), {}, default=PLASTIC)
+    m.box((-0.22, 0.0, 0.12), (0.22, 0.02, 0.26), {"+y": (REGISTER[0] + 20, REGISTER[1] + 86, REGISTER[0] + 236, REGISTER[1] + 246)},
+          default=PLASTIC)
     return m.finish("monitor_bank", [mats[0]])
 
 
