@@ -160,6 +160,7 @@ func interact(by: Player) -> void:
 		EventBus.show_message.emit("MSG_BONE_RETURNED")
 		return
 	EventBus.show_message.emit(def.get("line", "CUST_REGULAR"))
+	body.talk(4.0)
 
 
 var label_key: String:
