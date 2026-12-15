@@ -2,7 +2,7 @@ extends Node
 ## Headless gameplay integration tests on the all-systems test night (night 0).
 ## Run: godot --headless res://tests/test_gameplay.tscn
 
-const EXPECTED_CHECKS := 41
+const EXPECTED_CHECKS := 45
 var failures := 0
 var checks := 0
 var scene: NightScene
@@ -277,6 +277,28 @@ func _run() -> void:
 	check(died[0] == "", "he waits a little")
 	await frames(70)
 	check(died[0] == "drowned", "kept waiting past the limit violates the rule")
+
+	# --- Restocking from delivery boxes ----------------------------------------------
+	await new_scene()
+	var room := scene.store.stock_room
+	var stack: StockRoom.BoxStack = room.stacks[0]
+	var prod := stack.product
+	var before_boxes := stack.boxes
+	var slot: StockRoom.ShelfSlot = null
+	for sl in room.slots:
+		if sl.section.product == prod:
+			slot = sl
+			break
+	check(slot != null and not slot.can_interact(scene.player), "a shelf can't be stocked empty-handed")
+	stack.interact(scene.player)
+	check(scene.player.box_product == prod and stack.boxes == before_boxes - 1, "tapping a stack picks up a box of %s" % prod)
+	var had: int = slot.section.count
+	var cap: int = scene.store.stock.capacity(slot.section, prod)
+	slot.interact(scene.player)
+	await wait_until(func(): return not slot._busy, 300)
+	var added: int = slot.section.count - had
+	check(added == mini(cap - had, StockRoom.BOX_ITEMS) and added > 0, "stocking adds items to the shelf (+%d)" % added)
+	check(scene.player.box_left == StockRoom.BOX_ITEMS - added, "and takes them out of the box")
 
 	# --- Outside: walk out of the store; 6:00 brings the bus ----------------------
 	await new_scene()

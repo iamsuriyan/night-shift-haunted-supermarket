@@ -189,3 +189,6 @@ N10_TITLE,Cold Storage
 N10_INTRO,"Last night of the week. The freezer has frost on the outside of the door tonight."
 N10_COLD,"The freezer door opens by itself. Inside, something heavy shifts on a shelf."
 N10_ALMOST,"Through the frosted porthole, someone in a manager's tie is watching you count the till."
+OBJ_TAKE_BOX,TAKE BOX: %s
+OBJ_STOCK_SHELF,STOCK SHELF
+MSG_STOCK_HINT,"The shelves are thin. Delivery boxes are stacked in the back corner: carry them out and fill the gaps before midnight. Empty shelves don't sell."

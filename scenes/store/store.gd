@@ -37,6 +37,7 @@ var nav_region: NavigationRegion3D
 var flicker_light: OmniLight3D
 var entrance: EntranceDoors
 var exterior: Exterior
+var stock_room: StockRoom
 var env: Environment
 var lights: Array[OmniLight3D] = []
 var _flicker_t := 0.0
@@ -86,6 +87,10 @@ func _ready() -> void:
 	stock.name = "Stock"
 	add_child(stock)
 	stock.setup(_make_sections())
+	stock_room = StockRoom.new()
+	stock_room.name = "StockRoom"
+	add_child(stock_room)
+	stock_room.build_slots(stock)
 
 	_build_lights()
 	_build_environment()

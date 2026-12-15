@@ -130,6 +130,8 @@ func _debug_shot(which: String) -> void:
 			n.player.head.rotation_degrees.x = n.player._pitch
 			if args.has("doors"):
 				n.store.entrance.open_for(30.0)
+			if args.has("box"):
+				n.player.pick_up_box(args.box, StockRoom.BOX_ITEMS)
 			if args.has("freezer"):
 				n.store.freezer_door.set_open(true)
 			if args.has("bus"):

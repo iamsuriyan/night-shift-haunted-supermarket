@@ -116,6 +116,10 @@ func _ready() -> void:
 	hud.set_quota(earned, def.get("quota", 0))
 	if def.has("intro"):
 		hud.show_subtitle(tr(def.intro), 6.0)
+	if night <= 2:
+		get_tree().create_timer(7.0).timeout.connect(func():
+			if is_inside_tree() and director.phase == NightDirector.Phase.PREP:
+				hud.show_subtitle(tr("MSG_STOCK_HINT"), 8.0))
 	if not DisplayServer.is_touchscreen_available():
 		hud.set_controls_visible(false)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -155,16 +159,22 @@ func _stock_shelves() -> void:
 		var t = order[i]
 		order[i] = order[j]
 		order[j] = t
+	# The day shift left the shelves thin: a few of everything out front, the rest still boxed
+	# up in the back. "stock_thin" is how full the shelves start (fraction of stock_fill).
 	var stock_def: Dictionary = def.get("stock", {})
+	var thin: float = def.get("stock_thin", 0.35)
+	var fill: float = def.get("stock_fill", 1.0)
+	var boxes := {}
 	for product in stock_def:
+		boxes[product] = clampi(int(stock_def[product]), 1, 4)
 		for k in int(stock_def[product]):
 			if sec_i >= order.size():
-				return
-			var fill: float = def.get("stock_fill", 1.0)
+				break
 			var s: Dictionary = order[sec_i]
 			var cap := store.stock.capacity(s, product)
-			store.stock.stock_section(s.index, product, maxi(1, int(cap * fill)))
+			store.stock.stock_section(s.index, product, maxi(1, int(cap * fill * thin)))
 			sec_i += 1
+	store.stock_room.build(boxes)
 
 
 func active_rules() -> Array:

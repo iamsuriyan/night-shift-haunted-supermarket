@@ -10,6 +10,9 @@ extends CharacterBody3D
 var move_input := Vector2.ZERO
 var mode := "walk" ## walk | station | dead
 var carrying := "" ## e.g. "bone"
+var box_product := "" ## the delivery box in your arms, if any
+var box_left := 0
+var _box_view: Node3D
 var _station_yaw := 0.0
 var head: Node3D
 var camera: Camera3D
@@ -91,11 +94,54 @@ func toggle_flashlight() -> void:
 	EventBus.flashlight_toggled.emit(flashlight.visible)
 
 
+## Carry a delivery box (shown in the lower right of the view).
+func pick_up_box(product: String, items: int) -> void:
+	box_product = product
+	box_left = items
+	if _box_view == null:
+		_box_view = MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = StockRoom.BOX_SIZE
+		bm.material = StockRoom.box_material()
+		(_box_view as MeshInstance3D).mesh = bm
+		(_box_view as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_box_view.position = Vector3(0.34, -0.4, -0.66)
+		_box_view.rotation_degrees = Vector3(12, -14, 0)
+		_box_view.scale = Vector3.ONE * 0.75
+		var tag := Label3D.new()
+		tag.name = "Tag"
+		tag.font = load("res://assets/fonts/ReenieBeanie.ttf")
+		tag.font_size = 64
+		tag.pixel_size = 0.0022
+		tag.modulate = Color(0.08, 0.06, 0.05)
+		tag.outline_size = 0
+		tag.pixel_size = 0.0021
+		tag.rotation_degrees.x = -90 # written on the lid, where you can read it
+		tag.position = Vector3(0, StockRoom.BOX_SIZE.y / 2 + 0.004, 0)
+		_box_view.add_child(tag)
+		camera.add_child(_box_view)
+	(_box_view.get_node("Tag") as Label3D).text = tr("PRODUCT_" + product.to_upper())
+	_box_view.visible = true
+
+
+func drop_box() -> void:
+	box_product = ""
+	box_left = 0
+	if _box_view:
+		_box_view.visible = false
+
+
+func _usable(target: Node) -> bool:
+	if target == null or not target.has_method("interact"):
+		return false
+	return not target.has_method("can_interact") or target.can_interact(self)
+
+
 func try_interact() -> void:
 	if not ray.is_colliding():
 		return
 	var target := ray.get_collider() as Node
-	if target and target.has_method("interact"):
+	if _usable(target):
 		target.interact(self)
 		EventBus.interacted.emit(target)
 
@@ -103,7 +149,7 @@ func try_interact() -> void:
 func get_focus_target() -> Node:
 	if ray.is_colliding():
 		var target := ray.get_collider() as Node
-		if target and target.has_method("interact"):
+		if _usable(target):
 			return target
 	return null
 
