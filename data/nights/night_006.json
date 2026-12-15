@@ -1,0 +1,138 @@
+{
+	"night": 6,
+	"title": "N6_TITLE",
+	"comment": "Opening Hours VI. The wet boy: don't keep him waiting. Rule 6. Wet footprints foreshadow Act 2. Pace picks up.",
+	"quota": 6400,
+	"prep_seconds": 75,
+	"seconds_per_hour": 165,
+	"rules": [
+		"monitors",
+		"freezer",
+		"vampire",
+		"bones",
+		"stroller",
+		"drowned"
+	],
+	"intro": "N6_INTRO",
+	"stock": {
+		"milk": 2,
+		"bread": 2,
+		"eggs": 2,
+		"water": 2,
+		"cereal": 2,
+		"salt": 2,
+		"matches": 2,
+		"candles": 2,
+		"peaches": 2,
+		"red_soda": 2,
+		"cherry_cola": 2,
+		"tomato_juice": 2,
+		"liver": 2,
+		"bone_broth": 2
+	},
+	"stock_fill": 0.85,
+	"events": [
+		{
+			"at": "0:05",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "0:25",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "0:50",
+			"type": "customer",
+			"id": "drowned_boy"
+		},
+		{
+			"at": "0:52",
+			"type": "subtitle",
+			"key": "N6_WET_HINT",
+			"seconds": 7
+		},
+		{
+			"at": "1:15",
+			"type": "customer",
+			"id": "tall_gentleman"
+		},
+		{
+			"at": "1:40",
+			"type": "customer",
+			"id": "mother"
+		},
+		{
+			"at": "2:00",
+			"type": "flicker",
+			"seconds": 7
+		},
+		{
+			"at": "2:10",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "2:35",
+			"type": "customer",
+			"id": "drowned_boy"
+		},
+		{
+			"at": "3:00",
+			"type": "customer",
+			"id": "bone_man"
+		},
+		{
+			"at": "3:20",
+			"type": "sound",
+			"id": "whisper",
+			"db": -6
+		},
+		{
+			"at": "3:30",
+			"type": "customer",
+			"id": "widow"
+		},
+		{
+			"at": "3:50",
+			"type": "freezer_ajar"
+		},
+		{
+			"at": "4:00",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "4:20",
+			"type": "customer",
+			"id": "drowned_boy"
+		},
+		{
+			"at": "4:45",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "5:00",
+			"type": "flicker",
+			"seconds": 6
+		},
+		{
+			"at": "5:10",
+			"type": "customer",
+			"id": "mail_carrier"
+		},
+		{
+			"at": "5:25",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "5:45",
+			"type": "subtitle",
+			"key": "N6_ALMOST",
+			"seconds": 6
+		}
+	]
+}

@@ -1,0 +1,135 @@
+{
+	"night": 8,
+	"title": "N8_TITLE",
+	"comment": "Opening Hours VIII. The boy with no face (Theo): never scan the same item twice for him. Rule 8. Quiet, sad night; the bride returns.",
+	"quota": 6900,
+	"prep_seconds": 75,
+	"seconds_per_hour": 165,
+	"rules": [
+		"monitors",
+		"freezer",
+		"vampire",
+		"bones",
+		"stroller",
+		"drowned",
+		"counting",
+		"faceless"
+	],
+	"intro": "N8_INTRO",
+	"stock": {
+		"milk": 2,
+		"bread": 2,
+		"eggs": 2,
+		"water": 2,
+		"cereal": 2,
+		"salt": 2,
+		"matches": 2,
+		"candles": 2,
+		"peaches": 2,
+		"red_soda": 2,
+		"cherry_cola": 2,
+		"tomato_juice": 2,
+		"liver": 2,
+		"bone_broth": 1
+	},
+	"stock_fill": 0.88,
+	"events": [
+		{
+			"at": "0:05",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "0:30",
+			"type": "customer",
+			"id": "faceless"
+		},
+		{
+			"at": "0:33",
+			"type": "subtitle",
+			"key": "N8_FACE_HINT",
+			"seconds": 7
+		},
+		{
+			"at": "1:00",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "1:25",
+			"type": "customer",
+			"id": "counting_man"
+		},
+		{
+			"at": "1:50",
+			"type": "customer",
+			"id": "mother"
+		},
+		{
+			"at": "2:10",
+			"type": "flicker",
+			"seconds": 7
+		},
+		{
+			"at": "2:20",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "2:45",
+			"type": "customer",
+			"id": "faceless"
+		},
+		{
+			"at": "2:50",
+			"type": "subtitle",
+			"key": "N8_THEO",
+			"seconds": 6
+		},
+		{
+			"at": "3:10",
+			"type": "customer",
+			"id": "tall_gentleman"
+		},
+		{
+			"at": "3:35",
+			"type": "customer",
+			"id": "bride"
+		},
+		{
+			"at": "3:55",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "4:10",
+			"type": "freezer_ajar"
+		},
+		{
+			"at": "4:20",
+			"type": "customer",
+			"id": "drowned_boy"
+		},
+		{
+			"at": "4:45",
+			"type": "customer",
+			"id": "counting_man"
+		},
+		{
+			"at": "5:10",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "5:30",
+			"type": "customer",
+			"id": "faceless"
+		},
+		{
+			"at": "5:45",
+			"type": "subtitle",
+			"key": "N8_ALMOST",
+			"seconds": 6
+		}
+	]
+}

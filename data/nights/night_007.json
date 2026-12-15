@@ -1,0 +1,127 @@
+{
+	"night": 7,
+	"title": "N7_TITLE",
+	"comment": "Opening Hours VII. The counting man lays his items in a row: scan them in order, nearest the scanner first. Rule 7.",
+	"quota": 7700,
+	"prep_seconds": 75,
+	"seconds_per_hour": 165,
+	"rules": [
+		"monitors",
+		"freezer",
+		"vampire",
+		"bones",
+		"stroller",
+		"drowned",
+		"counting"
+	],
+	"intro": "N7_INTRO",
+	"stock": {
+		"milk": 2,
+		"bread": 2,
+		"eggs": 2,
+		"water": 2,
+		"cereal": 2,
+		"salt": 2,
+		"matches": 2,
+		"candles": 2,
+		"peaches": 2,
+		"red_soda": 2,
+		"cherry_cola": 2,
+		"tomato_juice": 2,
+		"liver": 2,
+		"bone_broth": 2
+	},
+	"stock_fill": 0.88,
+	"events": [
+		{
+			"at": "0:05",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "0:30",
+			"type": "customer",
+			"id": "counting_man"
+		},
+		{
+			"at": "0:32",
+			"type": "subtitle",
+			"key": "N7_COUNT_HINT",
+			"seconds": 7
+		},
+		{
+			"at": "1:00",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "1:20",
+			"type": "customer",
+			"id": "drowned_boy"
+		},
+		{
+			"at": "1:45",
+			"type": "customer",
+			"id": "tall_gentleman"
+		},
+		{
+			"at": "2:05",
+			"type": "flicker",
+			"seconds": 8
+		},
+		{
+			"at": "2:15",
+			"type": "customer",
+			"id": "counting_man"
+		},
+		{
+			"at": "2:45",
+			"type": "customer",
+			"id": "mother"
+		},
+		{
+			"at": "3:10",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "3:25",
+			"type": "lights_out",
+			"seconds": 3
+		},
+		{
+			"at": "3:35",
+			"type": "customer",
+			"id": "bone_man"
+		},
+		{
+			"at": "4:00",
+			"type": "customer",
+			"id": "counting_man"
+		},
+		{
+			"at": "4:20",
+			"type": "freezer_ajar"
+		},
+		{
+			"at": "4:30",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "4:55",
+			"type": "customer",
+			"id": "widow"
+		},
+		{
+			"at": "5:15",
+			"type": "customer",
+			"id": "regular"
+		},
+		{
+			"at": "5:35",
+			"type": "customer",
+			"id": "counting_man"
+		}
+	]
+}

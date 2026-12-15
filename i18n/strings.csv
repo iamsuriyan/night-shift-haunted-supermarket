@@ -161,3 +161,31 @@ DEATH_COUNTING,"He lost count. So he started on you."
 DEATH_DROWNED,You kept him waiting. Now you're both under.
 OBJ_BUS,BOARD THE BUS
 MSG_SHIFT_OVER,"6:00. Your shift is over. The Route 13 bus is pulling up out front."
+N4_TITLE,Spare Parts
+N4_INTRO,"There's a fourth line on the note now. Something small and white is lying in aisle 3."
+N4_BONE_HINT,"He's dropping things as he walks. Pick them up. Give them back before he leaves."
+N4_LETTER,"The mail carrier leaves a letter on the counter. It's addressed to you, in your own handwriting. Postmarked tomorrow."
+N5_TITLE,Empty Pram
+N5_INTRO,"Rule five. Someone underlined it twice."
+N5_PRAM_HINT,"She'll park the pram by the counter. Whatever you hear from it, don't look in."
+N5_BRIDE,"Somewhere in aisle 2, a woman is crying into a bouquet that died a long time ago."
+N5_ALMOST,"The pram is still there by the door. She isn't."
+N6_TITLE,Low Tide
+N6_INTRO,"The floor by the entrance is wet. Small footprints lead to the counter and stop."
+N6_WET_HINT,"He's shivering. He's been waiting a long time. Don't make him wait any longer."
+N6_ALMOST,"The footprints go round and round the store. They never go out."
+N7_TITLE,In Order
+N7_INTRO,"Rule seven is written in the margin, in pencil, very neatly."
+N7_COUNT_HINT,"He sets everything out in a line, nearest the scanner first. He's counting under his breath. Keep up."
+N8_TITLE,No Face
+N8_INTRO,"The eighth rule is in a different pen. Someone tried to cross it out and then wrote it again."
+N8_FACE_HINT,"A small boy with no face. Scan each thing once. Only once."
+N8_THEO,"He leaves a crayon drawing on the counter: two children and a store. One of them is scribbled out."
+N8_ALMOST,"For a second you can't remember if you had a brother. Then the feeling goes."
+N9_TITLE,Rush Hour
+N9_INTRO,"Every rule on the note. The parking lot is full, and nobody is in the cars."
+N9_LETTER,"Another letter in your handwriting: DON'T GET ON THE BUS. The ink is still wet."
+N10_TITLE,Cold Storage
+N10_INTRO,"Last night of the week. The freezer has frost on the outside of the door tonight."
+N10_COLD,"The freezer door opens by itself. Inside, something heavy shifts on a shelf."
+N10_ALMOST,"Through the frosted porthole, someone in a manager's tie is watching you count the till."
