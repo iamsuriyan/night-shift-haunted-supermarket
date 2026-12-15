@@ -92,6 +92,26 @@ func _debug_shot(which: String) -> void:
 						n.station.drag_to(Vector3(it.global_position.x, 1, z))
 					n.station.touch_up(Vector2.ZERO)
 				n.station.press_total()
+		"view":
+			# --pos=x,y,z --yaw=deg [--pitch=deg] [--doors]: look at any spot in the store.
+			GameState.night = 0
+			start_night()
+			var n: NightScene = current
+			n.auto_pause = false
+			await get_tree().create_timer(0.3).timeout
+			var args := {}
+			for a in OS.get_cmdline_user_args():
+				var kv := a.trim_prefix("--").split("=")
+				args[kv[0]] = kv[1] if kv.size() > 1 else ""
+			var p: PackedStringArray = args.get("pos", "0,0.1,0").split(",")
+			n.player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
+			n.player.rotation.y = deg_to_rad(float(args.get("yaw", "0")))
+			n.player._pitch = float(args.get("pitch", "0"))
+			n.player.head.rotation_degrees.x = n.player._pitch
+			if args.has("doors"):
+				n.store.entrance.open_for(30.0)
+			if args.has("freezer"):
+				n.store.freezer_door.set_open(true)
 		"counter":
 			GameState.night = 0
 			start_night()

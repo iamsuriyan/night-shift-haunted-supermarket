@@ -42,6 +42,7 @@ func setup(customer_id: String, d: Dictionary, mgr: CustomerManager) -> void:
 
 
 func _ready() -> void:
+	add_to_group("customers")
 	sync_to_physics = false
 	body = Mannequin.new()
 	add_child(body)

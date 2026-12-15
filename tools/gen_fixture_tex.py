@@ -17,6 +17,7 @@ Regions (x0, y0, x1, y1), in pixels; tools/blender_fixtures.py maps faces onto t
 
 All original art; nothing here imitates a real brand.
 """
+import math
 import random
 from pathlib import Path
 
@@ -232,6 +233,96 @@ def rule_sheet():
     print("wrote", out)
 
 
+def decals():
+    """1024x512 sheet of signs and posters. Regions (used by store.gd and blender_fixtures.py):
+      AUTO_DOOR (0,0,256,96)      PULL-free automatic door sticker
+      HOURS     (256,0,512,128)   store hours, with a handwritten addition
+      STORE     (512,0,1024,128)  LANTERN & SONS MARKET sign
+      MISSING   (0,128,256,512)   missing poster for Dale M., the last night cashier
+      EMPLOYEE  (256,128,512,512) employee of the month, face scratched out
+      COOLER    (512,128,768,384) walk-in cooler sign
+      FROST     (768,128,1024,384) frosted glass
+      AISLE     (512,384,1024,512) aisle marker strip ("AISLE 1..4" across 4 cells of 128)
+    """
+    img = Image.new("RGB", (1024, 512), (200, 200, 200))
+    d = ImageDraw.Draw(img)
+    hand, mono, bold = font(30, "hand"), font(28), font(40, "bold")
+
+    d.rectangle([0, 0, 255, 95], fill=(240, 200, 40))
+    d.text((14, 8), "AUTOMATIC DOOR", font=font(30, "bold"), fill=(20, 20, 20))
+    d.text((14, 52), "STAND CLEAR", font=font(26, "bold"), fill=(20, 20, 20))
+
+    d.rectangle([256, 0, 511, 127], fill=(245, 242, 232))
+    d.text((270, 6), "STORE HOURS", font=font(30, "bold"), fill=(150, 25, 25))
+    d.text((270, 46), "MON-SUN 7AM - 11PM", font=font(24), fill=(20, 20, 20))
+    d.text((300, 78), "...and after", font=hand, fill=(30, 30, 60))
+
+    d.rectangle([512, 0, 1023, 127], fill=(28, 52, 40))
+    d.rectangle([520, 8, 1015, 119], outline=(214, 190, 120), width=4)
+    d.text((546, 10), "LANTERN & SONS", font=font(62, "bold"), fill=(232, 214, 160))
+    d.text((560, 88), "MARKET  -  WREN HOLLOW  -  EST. 1952", font=font(22), fill=(214, 190, 120))
+
+    d.rectangle([0, 128, 255, 511], fill=(236, 232, 220))
+    d.text((40, 134), "MISSING", font=font(54, "bold"), fill=(20, 20, 20))
+    d.rectangle([40, 206, 216, 380], fill=(120, 120, 116))
+    d.ellipse([92, 226, 164, 300], fill=(70, 70, 68))
+    d.rectangle([76, 300, 180, 380], fill=(70, 70, 68))
+    d.text((24, 388), "DALE M.  age 34", font=font(24), fill=(20, 20, 20))
+    d.text((24, 416), "last seen working", font=font(20), fill=(20, 20, 20))
+    d.text((24, 438), "the night shift", font=font(20), fill=(20, 20, 20))
+    d.text((30, 466), "he never clocked out", font=font(24, "hand"), fill=(140, 20, 20))
+
+    d.rectangle([256, 128, 511, 511], fill=(120, 30, 30))
+    d.rectangle([268, 140, 499, 499], outline=(220, 190, 110), width=5)
+    d.text((300, 150), "EMPLOYEE", font=font(34, "bold"), fill=(240, 228, 200))
+    d.text((290, 190), "OF THE MONTH", font=font(26, "bold"), fill=(240, 228, 200))
+    d.rectangle([306, 236, 462, 420], fill=(176, 160, 140))
+    d.ellipse([346, 260, 422, 340], fill=(200, 170, 150))
+    d.rectangle([334, 340, 434, 420], fill=(60, 70, 90))
+    rr = random.Random(9)
+    for _ in range(40):  # the face, scratched out with a key
+        x0, y0 = 346 + rr.randint(0, 70), 262 + rr.randint(0, 70)
+        d.line([(x0, y0), (x0 + rr.randint(-30, 30), y0 + rr.randint(-30, 30))], fill=(245, 240, 230), width=2)
+    d.text((340, 432), "DALE", font=font(36, "bold"), fill=(240, 228, 200))
+    d.text((330, 462), "OCTOBER", font=font(20), fill=(220, 190, 110))
+
+    d.rectangle([512, 128, 767, 383], fill=(30, 80, 150))
+    d.rectangle([522, 138, 757, 373], outline=(240, 240, 240), width=4)
+    d.text((540, 150), "WALK-IN", font=font(50, "bold"), fill=(240, 240, 240))
+    d.text((540, 214), "COOLER", font=font(50, "bold"), fill=(240, 240, 240))
+    d.text((540, 286), "KEEP DOOR CLOSED", font=font(22), fill=(240, 240, 240))
+    d.text((560, 320), "PLEASE", font=font(40, "hand"), fill=(200, 30, 30))
+
+    d.rectangle([768, 128, 1023, 383], fill=(196, 210, 214))
+    noise(img, (768, 128, 1024, 384), 24, 2.5, 31)
+    # Four fingers dragged down through the frost... from the inside.
+    streak = Image.new("L", (256, 256), 0)
+    sd = ImageDraw.Draw(streak)
+    for f in range(4):
+        x = 70 + f * 22 + (8 if f in (1, 2) else 0)
+        top = 40 + (0 if f in (1, 2) else 14)
+        pts = [(x + int(6 * math.sin(t / 30)) + t // 8, top + t) for t in range(0, 170, 5)]
+        sd.line(pts, fill=255, width=11)
+    streak = streak.filter(ImageFilter.GaussianBlur(3))
+    region = img.crop((768, 128, 1024, 384))
+    img.paste(Image.composite(Image.new("RGB", (256, 256), (70, 82, 88)), region, streak), (768, 128))
+    d = ImageDraw.Draw(img)
+
+    for i in range(4):
+        x0 = 512 + i * 128
+        d.rectangle([x0, 384, x0 + 127, 511], fill=(30, 90, 60))
+        d.rectangle([x0 + 4, 388, x0 + 123, 507], outline=(230, 230, 220), width=3)
+        d.text((x0 + 18, 392), "AISLE", font=font(28, "bold"), fill=(240, 240, 230))
+        d.text((x0 + 46, 434), str(i + 1), font=font(56, "bold"), fill=(240, 240, 230))
+
+    grime(img, (0, 128, 256, 512), 40, 33)
+    grime(img, (256, 128, 512, 512), 40, 34)
+    out = OUT.parent / "decals.png"
+    img.save(out)
+    print("wrote", out)
+
+
 if __name__ == "__main__":
     main()
     rule_sheet()
+    decals()

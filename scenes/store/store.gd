@@ -28,12 +28,14 @@ const BAG_Z := Vector2(4.0, 5.4)
 const COUNTER_X := Vector2(-4.6, -3.6)
 const COUNTER_Z := Vector2(3.05, 8.05) ## the checkout model's footprint (runs under the monitors)
 const FIXTURES := "res://assets/models/fixtures/%s.glb"
+const DECALS := preload("res://assets/models/fixtures/decals.png")
 
 var stock: StoreStock
 var monitors: Monitors
 var freezer_door: Door
 var nav_region: NavigationRegion3D
 var flicker_light: OmniLight3D
+var entrance: EntranceDoors
 var lights: Array[OmniLight3D] = []
 var _flicker_t := 0.0
 var _lenses: Array[StandardMaterial3D] = []
@@ -156,19 +158,56 @@ func _build_shell() -> void:
 	_solid(Vector3(5.5, H, 0.2), Vector3(-4.25, H / 2, D / 2), C_WALL)
 	_solid(Vector3(5.5, H, 0.2), Vector3(4.25, H / 2, D / 2), C_WALL)
 	_solid(Vector3(3.0, 0.7, 0.2), Vector3(0, H - 0.35, D / 2), C_WALL)
-	# Black night outside the glass doors.
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.01, 0.015, 0.02, 0.85)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.roughness = 0.05
-	var door := MeshInstance3D.new()
-	var dm := BoxMesh.new()
-	dm.size = Vector3(3.0, H - 0.7, 0.05)
-	dm.material = glass
-	door.mesh = dm
-	door.position = Vector3(0, (H - 0.7) / 2, D / 2 + 0.05)
-	door.name = "GlassDoor"
-	add_child(door)
+	# Automatic sliding doors in the 3 m gap.
+	entrance = EntranceDoors.new()
+	entrance.name = "Entrance"
+	entrance.position = Vector3(0, 0, D / 2)
+	add_child(entrance)
+	# A sodium streetlight in the lot: the only thing out there you can see.
+	var street := OmniLight3D.new()
+	street.name = "Streetlight"
+	street.light_color = Color(1.0, 0.55, 0.2)
+	street.light_energy = 0.9
+	street.omni_range = 5.5
+	street.position = Vector3(2.2, 3.4, 12.6)
+	add_child(street)
+	_build_trim()
+
+
+## Baseboards, the store sign, posters and aisle markers.
+func _build_trim() -> void:
+	var base := Color(0.07, 0.065, 0.06)
+	for sx in [-1, 1]:
+		_add(Vector3(0.02, 0.1, D), Vector3(sx * (W / 2 - 0.11), 0.05, 0), base)
+	_add(Vector3(10.8, 0.1, 0.02), Vector3(-1.6, 0.05, -D / 2 + 0.11), base)
+	_add(Vector3(1.8, 0.1, 0.02), Vector3(6.1, 0.05, -D / 2 + 0.11), base)
+	for sx in [-1, 1]:
+		_add(Vector3(5.5, 0.1, 0.02), Vector3(sx * 4.25, 0.05, D / 2 - 0.11), base)
+	_decal(Rect2(512, 0, 512, 128), Vector2(3.2, 0.8), Vector3(-1.6, 2.45, -D / 2 + 0.11), 0.0)
+	_decal(Rect2(0, 128, 256, 384), Vector2(0.3, 0.45), Vector3(-3.2, 1.45, D / 2 - 0.11), 180.0)
+	_decal(Rect2(256, 128, 256, 384), Vector2(0.3, 0.45), Vector3(-W / 2 + 0.11, 1.6, 4.6), 90.0)
+	for i in SHELF_X.size():
+		for side in [0.0, 180.0]:
+			var z := SHELF_Z1 + 0.06 if side == 0.0 else SHELF_Z1 + 0.04
+			_decal(Rect2(512 + i * 128, 384, 128, 128), Vector2(0.45, 0.45), Vector3(SHELF_X[i], 2.3, z), side)
+
+
+## A sign or poster cut from decals.png (rect in pixels), facing rot_y degrees from +z.
+func _decal(rect: Rect2, size: Vector2, pos: Vector3, rot_y: float) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = DECALS
+	m.uv1_scale = Vector3(rect.size.x / 1024.0, rect.size.y / 512.0, 1)
+	m.uv1_offset = Vector3(rect.position.x / 1024.0, rect.position.y / 512.0, 0)
+	m.roughness = 0.85
+	var q := QuadMesh.new()
+	q.size = size
+	q.material = m
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.position = pos
+	mi.rotation_degrees.y = rot_y
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 func _build_shelves() -> void:
@@ -272,6 +311,7 @@ func _build_back() -> void:
 	freezer_door.label_key = "OBJ_FREEZER"
 	freezer_door.size = Vector3(1.4, 2.3, 0.1)
 	freezer_door.color = C_STEEL
+	freezer_door.model = FIXTURES % "freezer_door"
 	freezer_door.position = Vector3(3.8, 0, -D / 2) # hinge on the left edge
 	add_child(freezer_door)
 	# Cold light inside the freezer.

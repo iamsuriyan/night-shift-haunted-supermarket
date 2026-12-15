@@ -7,6 +7,8 @@ extends Interactable
 @export var size := Vector3(1.0, 2.2, 0.08)
 @export var color := Color(0.6, 0.6, 0.6)
 @export var open_angle := -100.0
+## Optional model (hinge at origin, leaf along +x) replacing the plain box.
+@export var model := ""
 
 var is_open := false
 var open_time := 0.0
@@ -18,6 +20,11 @@ var _tween: Tween
 func _ready() -> void:
 	_pivot = Node3D.new()
 	add_child(_pivot)
+	if model != "":
+		var leaf: Node3D = (load(model) as PackedScene).instantiate()
+		_pivot.add_child(leaf)
+		_add_collider(Vector3(size.x / 2, size.y / 2, 0))
+		return
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
@@ -36,13 +43,17 @@ func _ready() -> void:
 	handle.mesh = hm
 	handle.position = Vector3(size.x - 0.12, 1.05, 0.07)
 	_pivot.add_child(handle)
-	# The collider lives on this StaticBody but must follow the leaf: move it with the pivot.
+	_add_collider(mi.position)
+
+
+## The collider lives on this body but must follow the leaf: set_open() swings it.
+func _add_collider(pos: Vector3) -> void:
 	var col := CollisionShape3D.new()
 	col.name = "Col"
 	var bs := BoxShape3D.new()
 	bs.size = size + Vector3(0, 0, 0.1)
 	col.shape = bs
-	col.position = mi.position
+	col.position = pos
 	add_child(col)
 
 

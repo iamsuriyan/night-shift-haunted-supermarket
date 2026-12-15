@@ -38,6 +38,12 @@ REGISTER = (768, 576, 1024, 832)
 PLASTIC = (0, 832, 256, 1024)
 SIGN = (256, 832, 1024, 1024)
 
+# Decal sheet (decals.png, 1024x512): the trailing "d" marks the sheet.
+D_AUTO = (0, 0, 256, 96, "d")
+D_HOURS = (256, 0, 512, 128, "d")
+D_COOLER = (512, 128, 768, 384, "d")
+D_FROST = (768, 128, 1024, 384, "d")
+
 SHELF_LEN = 8.5
 TIERS = (0.14, 0.72, 1.30)
 SECTIONS = 4
@@ -63,9 +69,10 @@ class Mesh:
     def quad(self, bl, br, tr, tl, region, mat=0, u0=0.0, u1=1.0, v0=0.0, v1=1.0):
         """Corners as seen from outside, counter-clockwise. (u0..u1, v0..v1) is the part of the
         region to use (for tiling), measured from the region's left / bottom."""
-        x0, y0, x1, y1 = region
+        x0, y0, x1, y1 = region[:4]
+        sh = 512.0 if len(region) > 4 else S  # decal-sheet regions carry a 5th element
         def uv(fu, fv):
-            return ((x0 + (x1 - x0) * fu) / S, 1.0 - (y1 - (y1 - y0) * fv) / S)
+            return ((x0 + (x1 - x0) * fu) / S, 1.0 - (y1 - (y1 - y0) * fv) / sh)
         verts = [self.bm.verts.new(to_blender(p)) for p in (bl, br, tr, tl)]
         f = self.bm.faces.new(verts)
         f.material_index = mat
@@ -172,7 +179,15 @@ def make_materials():
             bsdf.inputs["Emission Strength"].default_value = emit
         return m
 
-    return mat("fixtures"), mat("glow", emit=1.6, rough=0.3)
+    decal_img = bpy.data.images.load(str(OUT / "decals.png"))
+    decal_img.pack()
+    dm = mat("decals")
+    dm.node_tree.nodes["Image Texture"].image = decal_img
+    glass = bpy.data.materials.new("glass")  # made transparent on import by the game
+    glass.use_nodes = True
+    glass.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.03, 0.035, 1)
+    glass.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.05
+    return mat("fixtures"), mat("glow", emit=1.6, rough=0.3), dm, glass
 
 
 # ---------------------------------------------------------------- gondola
@@ -311,6 +326,82 @@ def monitor_bank(mats):
     return m.finish("monitor_bank", [mats[0]])
 
 
+# ---------------------------------------------------------------- doors
+
+def freezer_door(mats):
+    """Walk-in cooler door, 1.4 x 2.3 m. Origin at the hinge (bottom-left seen from the store),
+    leaf extends along +x, store side faces +z. Materials: 0 atlas, 1 decals."""
+    m = Mesh()
+    w, h, t = 1.4, 2.3, 0.05
+    m.box((0, 0, -t), (w, h, t), {"+z": (STEEL, 0.7, 0.8), "-z": (STEEL, 0.7, 0.8)}, default=STEEL)
+    # Diamond-plate kick plate and a gasket strip round the edge.
+    m.box((0.03, 0.03, t), (w - 0.03, 0.33, t + 0.006), {"+z": (METAL, 0.5, 0.3)}, default=STEEL)
+    for (a, b) in (((0, 0, t), (0.02, h, t + 0.01)), ((w - 0.02, 0, t), (w, h, t + 0.01)), ((0, h - 0.02, t), (w, h, t + 0.01))):
+        m.box(a, b, {}, default=PLASTIC)
+    # Frosted porthole window in a black frame.
+    wx0, wx1, wy0, wy1 = 0.56, 0.86, 1.5, 1.92
+    m.box((wx0 - 0.03, wy0 - 0.03, t), (wx1 + 0.03, wy1 + 0.03, t + 0.012), {}, default=PLASTIC, skip=("+z",))
+    m.plane((wx0 - 0.03, wy0 - 0.03, t + 0.012), (1, 0, 0), (0, 1, 0), wx1 - wx0 + 0.06, 0.03, PLASTIC)
+    m.plane((wx0 - 0.03, wy1, t + 0.012), (1, 0, 0), (0, 1, 0), wx1 - wx0 + 0.06, 0.03, PLASTIC)
+    m.plane((wx0 - 0.03, wy0, t + 0.012), (1, 0, 0), (0, 1, 0), 0.03, wy1 - wy0, PLASTIC)
+    m.plane((wx1, wy0, t + 0.012), (1, 0, 0), (0, 1, 0), 0.03, wy1 - wy0, PLASTIC)
+    m.plane((wx0, wy0, t + 0.008), (1, 0, 0), (0, 1, 0), wx1 - wx0, wy1 - wy0, D_FROST, mat=1)
+    # The sign.
+    m.plane((0.51, 1.0, t + 0.004), (1, 0, 0), (0, 1, 0), 0.4, 0.4, D_COOLER, mat=1)
+    # Heavy strap hinges on the hinge side.
+    for y in (0.35, 1.95):
+        m.box((-0.04, y, t), (0.38, y + 0.1, t + 0.018), {}, default=STEEL)
+        m.cylinder((-0.03, y - 0.02, t + 0.02), (-0.03, y + 0.12, t + 0.02), 0.025, STEEL)
+    # Latch: a chunky lever handle on a back plate, proud of the door.
+    m.box((w - 0.22, 0.92, t), (w - 0.08, 1.3, t + 0.02), {}, default=STEEL)
+    m.box((w - 0.2, 1.02, t + 0.02), (w - 0.1, 1.08, t + 0.11), {}, default=STEEL)
+    m.box((w - 0.42, 1.02, t + 0.09), (w - 0.1, 1.08, t + 0.13), {}, default=STEEL)
+    m.cylinder((w - 0.15, 1.16, t + 0.02), (w - 0.15, 1.16, t + 0.05), 0.03, PLASTIC)  # padlock hasp
+    # Inside: the safety release knob, so nobody gets trapped. Supposedly.
+    m.cylinder((w - 0.15, 1.1, -t - 0.08), (w - 0.15, 1.1, -t), 0.035, PLASTIC)
+    return m.finish("freezer_door", [mats[0], mats[2]])
+
+
+def entrance_frame(mats):
+    """Aluminium storefront frame around the 3 m entrance gap. Origin at floor centre of the
+    doorway in the wall plane; interior is -z."""
+    m = Mesh()
+    hw, h = 1.5, 2.5
+    m.box((-hw - 0.08, h - 0.02, -0.14), (hw + 0.08, h + 0.22, 0.14), {}, default=STEEL)  # operator header
+    for sx in (-1, 1):
+        a, b = sorted((sx * hw, sx * (hw + 0.08)))
+        m.box((a, 0, -0.12), (b, h, 0.12), {}, default=STEEL)
+    m.box((-hw, 0, -0.16), (hw, 0.012, 0.16), {"+y": (METAL, 0.6, 0.3)}, default=STEEL)  # threshold
+    # Motion sensor on the inside of the header.
+    m.box((-0.12, h + 0.02, -0.2), (0.12, h + 0.1, -0.14), {}, default=PLASTIC)
+    return m.finish("entrance_frame", [mats[0]])
+
+
+def entrance_leaf(mats, hours):
+    """One sliding glass leaf, 1.5 x 2.48 m, origin at its bottom centre. Materials: 0 atlas,
+    1 glass, 2 decals."""
+    m = Mesh()
+    w, h, t = 1.5, 2.48, 0.025
+    st = 0.07
+    # Aluminium stiles and rails.
+    m.box((-w / 2, 0, -t), (-w / 2 + st, h, t), {}, default=STEEL)
+    m.box((w / 2 - st, 0, -t), (w / 2, h, t), {}, default=STEEL)
+    m.box((-w / 2 + st, 0, -t), (w / 2 - st, 0.22, t), {}, default=STEEL)
+    m.box((-w / 2 + st, h - st, -t), (w / 2 - st, h, t), {}, default=STEEL)
+    m.box((-w / 2 + st, 0.98, -t - 0.01), (w / 2 - st, 1.04, t + 0.01), {}, default=STEEL)  # push rail
+    # Glass, both faces.
+    gw, gh = w - 2 * st, h - st - 0.22
+    m.plane((-w / 2 + st, 0.22, 0.005), (1, 0, 0), (0, 1, 0), gw, gh, STEEL, mat=1)
+    m.plane((w / 2 - st, 0.22, -0.005), (-1, 0, 0), (0, 1, 0), gw, gh, STEEL, mat=1)
+    # Stickers on the outside (+z) and inside (-z) of the glass.
+    m.plane((-0.32, 1.2, 0.008), (1, 0, 0), (0, 1, 0), 0.64, 0.24, D_AUTO, mat=2)
+    m.plane((0.32, 1.2, -0.008), (-1, 0, 0), (0, 1, 0), 0.64, 0.24, D_AUTO, mat=2)
+    if hours:
+        m.plane((0.1, 1.5, 0.008), (1, 0, 0), (0, 1, 0), 0.4, 0.2, D_HOURS, mat=2)
+        m.plane((-0.1, 1.5, -0.008), (-1, 0, 0), (0, 1, 0), 0.4, 0.2, D_HOURS, mat=2)
+    return m.finish("entrance_leaf_l" if hours else "entrance_leaf_r", [mats[0], mats[3], mats[2]])
+
+
 # ---------------------------------------------------------------- troffer
 
 def troffer(mats):
@@ -344,7 +435,10 @@ def main():
         bpy.data.objects.remove(o)
     mats = make_materials()
     for name, fn in (("gondola", gondola), ("checkout", checkout), ("troffer", troffer),
-                     ("monitor_bank", monitor_bank)):
+                     ("monitor_bank", monitor_bank), ("freezer_door", freezer_door),
+                     ("entrance_frame", entrance_frame),
+                     ("entrance_leaf_l", lambda ms: entrance_leaf(ms, True)),
+                     ("entrance_leaf_r", lambda ms: entrance_leaf(ms, False))):
         ob = fn(mats)
         export(ob, name)
 
