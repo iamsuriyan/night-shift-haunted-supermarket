@@ -130,6 +130,14 @@ func _debug_shot(which: String) -> void:
 			n.player.head.rotation_degrees.x = n.player._pitch
 			if args.has("doors"):
 				n.store.entrance.open_for(30.0)
+			if args.has("clue"):
+				var it := Clues.Item.new()
+				it.setup(args.clue)
+				n.store.add_child(it)
+			if args.has("journal"):
+				n.found_clues = Clues.defs().keys()
+				n.journal.extra = n.found_clues
+				n.journal.open(args.journal)
 			if args.has("box"):
 				n.player.pick_up_box(args.box, StockRoom.BOX_ITEMS)
 			if args.has("freezer"):
@@ -213,6 +221,9 @@ func _on_night_finished(result: Dictionary) -> void:
 	if result.success:
 		result["wage"] = Progression.wage_for(GameState.night, result.earned, result.quota)
 		GameState.money += result.wage
+		for id in result.get("clues", []):
+			if id not in GameState.clues:
+				GameState.clues.append(id)
 		GameState.night += 1
 		GameState.save_game()
 	var report := DawnReport.new()

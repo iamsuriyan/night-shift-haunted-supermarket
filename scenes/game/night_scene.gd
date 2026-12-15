@@ -26,6 +26,8 @@ var _ended := false
 var _clocked_out := false ## 6:00 with quota met: waiting for the bus
 var _outside := false
 var _fade: ColorRect
+var journal: Journal
+var found_clues: Array = [] ## picked up tonight; saved only if you survive
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _ready() -> void:
 	store = Store.new()
 	add_child(store)
 	_stock_shelves()
+	_place_clues()
 
 	player = Player.new()
 	player.position = Vector3(0, 0.1, 4.6) # head of the centre aisle, clear of the queue
@@ -84,10 +87,19 @@ func _ready() -> void:
 	rule_note.set_rules(active_rules())
 	rule_note.closed.connect(func(): hud.touch.release_all())
 
+	journal = Journal.new()
+	ui.add_child(journal)
+	journal.closed.connect(func():
+		hud.touch.release_all()
+		if pause_menu.visible:
+			return
+		get_tree().paused = false)
+
 	pause_menu = PauseMenu.new()
 	ui.add_child(pause_menu)
 	pause_menu.resume_pressed.connect(resume)
 	pause_menu.rules_pressed.connect(func(): resume(); open_rules())
+	pause_menu.journal_pressed.connect(func(): journal.extra = found_clues; journal.open())
 	pause_menu.settings_pressed.connect(func(): get_tree().root.get_node("Main").open_settings())
 	pause_menu.quit_pressed.connect(func(): get_tree().paused = false; quit_to_menu.emit())
 
@@ -175,6 +187,27 @@ func _stock_shelves() -> void:
 			store.stock.stock_section(s.index, product, maxi(1, int(cap * fill * thin)))
 			sec_i += 1
 	store.stock_room.build(boxes)
+
+
+## Tonight's notes, letters and photos, unless you already have them.
+func _place_clues() -> void:
+	for id in Clues.for_night(night):
+		if id in GameState.clues:
+			continue
+		var item := Clues.Item.new()
+		item.setup(id)
+		item.picked.connect(_on_clue)
+		store.add_child(item)
+
+
+func _on_clue(id: String) -> void:
+	if id not in found_clues:
+		found_clues.append(id)
+	hud.show_subtitle(tr("MSG_CLUE_FOUND"), 3.0)
+	hud.touch.release_all()
+	journal.extra = found_clues
+	get_tree().paused = true
+	journal.open(id)
 
 
 func active_rules() -> Array:
@@ -331,7 +364,8 @@ func end_night(success: bool, reason: String) -> void:
 	_ended = true
 	director.end()
 	hud.touch.release_all()
-	finished.emit({"success": success, "reason": reason, "earned": earned, "quota": def.get("quota", 0)})
+	finished.emit({"success": success, "reason": reason, "earned": earned, "quota": def.get("quota", 0),
+		"clues": found_clues.duplicate()})
 
 
 func _process(_delta: float) -> void:

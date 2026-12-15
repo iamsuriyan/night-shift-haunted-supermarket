@@ -192,3 +192,32 @@ N10_ALMOST,"Through the frosted porthole, someone in a manager's tie is watching
 OBJ_TAKE_BOX,TAKE BOX: %s
 OBJ_STOCK_SHELF,STOCK SHELF
 MSG_STOCK_HINT,"The shelves are thin. Delivery boxes are stacked in the back corner: carry them out and fill the gaps before midnight. Empty shelves don't sell."
+OBJ_PICK_UP,PICK UP
+UI_JOURNAL,JOURNAL
+JOURNAL_TITLE,Things you found
+JOURNAL_EMPTY,"Nothing yet. Look around the store, and outside it."
+JOURNAL_COUNT,%d of %d
+MSG_CLUE_FOUND,Added to your journal.
+RECEIPT_CLUES,CLUES FOUND
+CLUE_DALE_NOTE_1_T,A note under the register
+CLUE_DALE_NOTE_1,"If you're reading this they hired someone. Good luck. Don't trust the clock: it keeps time fine, it's the night that runs long. Read the sheet on the wall every shift, even when you think you know it. Especially then.\n\n- D."
+CLUE_HALLOWAY_MEMO_T,A memo pinned by the freezer
+CLUE_HALLOWAY_MEMO,"TO: ALL NIGHT STAFF\nRE: THE WALK-IN\n\nThe walk-in freezer is not to be opened without cause and never to be left open. Mr. Halloway is resting. Cold keeps things as they were.\n\nThank you for your cooperation.\nManagement, October 1974"
+CLUE_RECEIPT_1_T,A receipt nobody rang up
+CLUE_RECEIPT_1,"LANTERN & SONS MARKET\n\n1 x REMEMBRANCE ......... PAID\n1 x REMEMBRANCE ......... PAID\n1 x REMEMBRANCE ......... VOID\n\nCASHIER: {name}\nDATE: TOMORROW\n\nTHANK YOU. WE NEVER CLOSE."
+CLUE_LETTER_1_T,A letter left at the bus stop
+CLUE_LETTER_1,"I don't remember writing this, but it's my handwriting, so it must be yours by now.\n\nThere's a photo in the store somewhere. Count the children in it. Then count them again tomorrow.\n\nDon't be angry with Mom."
+CLUE_PHOTO_1_T,A photo from the lost and found
+CLUE_PHOTO_1,"Outside the store, a summer afternoon. A woman, a child in a green shirt, and a third shape that won't hold still, as if it moved every time the shutter opened.\n\nOn the back, in pencil: \"Wren Hollow. Mom, me and\" - the last word has been rubbed out until the paper went thin."
+CLUE_DALE_NOTE_2_T,Dale's second note
+CLUE_DALE_NOTE_2,"The wet kid isn't dangerous. He's just cold, and he's been waiting a long time. I gave him my jacket once. I never got it back.\n\nNeither did he.\n\nIf they ask about me, I quit.\n- D."
+CLUE_COUNTING_TALLY_T,Tally marks on a shelf tag
+CLUE_COUNTING_TALLY,"Someone has scratched tally marks into a price tag: hundreds of them, front and back.\n\nUnderneath, in small careful pencil: \"He counts the days since someone stopped thinking about him. I asked whose. He said yours.\""
+CLUE_CRAYON_DRAWING_T,A crayon drawing on an abandoned car
+CLUE_CRAYON_DRAWING,"Two stick children holding hands outside a red store. The taller one is coloured over in black crayon, pressed so hard the paper tore.\n\n\"ME AND\" in green. Then a name, scribbled out.\n\nSigned with one letter: T."
+CLUE_LETTER_2_T,Another letter in your handwriting
+CLUE_LETTER_2,"DON'T GET ON THE BUS.\n\nIt doesn't take you home. It takes you back to the start of the night and lets you think you slept.\n\nYou've done this before. Look at the timetable."
+CLUE_HALLOWAY_BADGE_T,A staff badge by the freezer
+CLUE_HALLOWAY_BADGE,"R. HALLOWAY - NIGHT MANAGER - 1974.\n\nThe badge is so cold it sticks to your fingers. Frost has grown over the photograph, but you can see he's smiling.\n\nOn the back, scratched with a key: KEEP HIM COLD. KEEP HIM COLD. KEEP ME COLD."
+UI_BACK,BACK
+PAUSE_JOURNAL,JOURNAL

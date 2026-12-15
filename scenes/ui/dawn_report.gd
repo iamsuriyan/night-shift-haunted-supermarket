@@ -45,6 +45,8 @@ func _ready() -> void:
 	if success:
 		lines.append([tr("RECEIPT_WAGE"), Economy.fmt(result.get("wage", 0))])
 		lines.append([tr("RECEIPT_SAVINGS"), Economy.fmt(GameState.money)])
+		if not result.get("clues", []).is_empty():
+			lines.append([tr("RECEIPT_CLUES"), str(result.clues.size())])
 		lines.append(["", "c"])
 		lines.append([tr("RECEIPT_THANKS"), "c"])
 	else:

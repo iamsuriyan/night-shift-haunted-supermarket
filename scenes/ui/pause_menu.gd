@@ -6,6 +6,7 @@ signal resume_pressed
 signal rules_pressed
 signal quit_pressed
 signal settings_pressed
+signal journal_pressed
 
 
 func _ready() -> void:
@@ -28,7 +29,7 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 20
 	col.add_child(gap)
-	for pair in [["PAUSE_RESUME", resume_pressed], ["PAUSE_RULES", rules_pressed], ["PAUSE_SETTINGS", settings_pressed], ["PAUSE_QUIT", quit_pressed]]:
+	for pair in [["PAUSE_RESUME", resume_pressed], ["PAUSE_RULES", rules_pressed], ["PAUSE_JOURNAL", journal_pressed], ["PAUSE_SETTINGS", settings_pressed], ["PAUSE_QUIT", quit_pressed]]:
 		var b := UIStyle.menu_button(tr(pair[0]), 36)
 		var sig: Signal = pair[1]
 		b.pressed.connect(func(): sig.emit())

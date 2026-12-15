@@ -2,7 +2,7 @@ extends Node
 ## Headless gameplay integration tests on the all-systems test night (night 0).
 ## Run: godot --headless res://tests/test_gameplay.tscn
 
-const EXPECTED_CHECKS := 45
+const EXPECTED_CHECKS := 50
 var failures := 0
 var checks := 0
 var scene: NightScene
@@ -299,6 +299,30 @@ func _run() -> void:
 	var added: int = slot.section.count - had
 	check(added == mini(cap - had, StockRoom.BOX_ITEMS) and added > 0, "stocking adds items to the shelf (+%d)" % added)
 	check(scene.player.box_left == StockRoom.BOX_ITEMS - added, "and takes them out of the box")
+
+	# --- Clues: pick one up, read it, it rides out with the night's result ------------
+	await new_scene()
+	check(Clues.defs().size() >= 10 and Clues.for_night(1).size() >= 1, "clue data loads (%d clues)" % Clues.defs().size())
+	var bad := []
+	for cid in Clues.defs():
+		if Clues.title(cid).begins_with("CLUE_") or Clues.body(cid).begins_with("CLUE_") or not Clues.KINDS.has(Clues.defs()[cid].kind):
+			bad.append(cid)
+	check(bad.is_empty(), "every clue has a title, text and known kind %s" % [bad])
+	var item := Clues.Item.new()
+	item.setup("dale_note_1")
+	item.picked.connect(scene._on_clue)
+	scene.store.add_child(item)
+	await frames(1)
+	item.interact(scene.player)
+	check("dale_note_1" in scene.found_clues and scene.journal.visible and get_tree().paused,
+		"picking up a clue opens it in the journal")
+	scene.journal.close()
+	await get_tree().create_timer(0.3, true).timeout
+	check(not get_tree().paused and not scene.journal.visible, "closing the journal resumes the night")
+	var res := [{}]
+	scene.finished.connect(func(r): res[0] = r)
+	scene.end_night(true, "")
+	check(res[0].get("clues", []) == ["dale_note_1"], "tonight's clues are reported with the result")
 
 	# --- Outside: walk out of the store; 6:00 brings the bus ----------------------
 	await new_scene()

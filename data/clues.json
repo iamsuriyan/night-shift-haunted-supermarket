@@ -1,0 +1,12 @@
+{
+	"dale_note_1": {"night": 1, "kind": "note", "at": [-3.8, 0.955, 3.75], "surface": "flat", "rot": 20},
+	"halloway_memo": {"night": 2, "kind": "memo", "at": [2.75, 1.45, -9.88], "surface": "wall", "rot": 0},
+	"receipt_1": {"night": 3, "kind": "receipt", "at": [-3.75, 0.955, 4.55], "surface": "flat", "rot": -15},
+	"letter_1": {"night": 4, "kind": "letter", "at": [6.4, 0.505, 22.45], "surface": "flat", "rot": 8},
+	"photo_1": {"night": 5, "kind": "photo", "at": [3.0, 0.012, -3.0], "surface": "flat", "rot": 35},
+	"dale_note_2": {"night": 6, "kind": "note", "at": [-2.8, 0.16, -10.85], "surface": "flat", "rot": -30},
+	"counting_tally": {"night": 7, "kind": "tally", "at": [-6.1, 0.012, -1.2], "surface": "flat", "rot": 70},
+	"crayon_drawing": {"night": 8, "kind": "drawing", "at": [-11.2, 1.386, 16.8], "surface": "flat", "rot": 10},
+	"letter_2": {"night": 9, "kind": "letter", "at": [1.4, 0.032, 11.6], "surface": "flat", "rot": -20},
+	"halloway_badge": {"night": 10, "kind": "badge", "at": [4.2, 0.012, -9.35], "surface": "flat", "rot": 25}
+}
