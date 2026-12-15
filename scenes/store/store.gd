@@ -187,6 +187,8 @@ func _build_trim() -> void:
 	_decal(Rect2(0, 128, 256, 384), Vector2(0.3, 0.45), Vector3(-3.2, 1.45, D / 2 - 0.11), 180.0)
 	_decal(Rect2(256, 128, 256, 384), Vector2(0.3, 0.45), Vector3(-W / 2 + 0.11, 1.6, 4.6), 90.0)
 	for i in SHELF_X.size():
+		for wx in [-0.18, 0.18]: # hanging wires
+			_add(Vector3(0.006, H - 2.52, 0.006), Vector3(SHELF_X[i] + wx, (H + 2.52) / 2, SHELF_Z1 + 0.05), base)
 		for side in [0.0, 180.0]:
 			var z := SHELF_Z1 + 0.06 if side == 0.0 else SHELF_Z1 + 0.04
 			_decal(Rect2(512 + i * 128, 384, 128, 128), Vector2(0.45, 0.45), Vector3(SHELF_X[i], 2.3, z), side)

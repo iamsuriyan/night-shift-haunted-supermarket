@@ -32,7 +32,7 @@ func _ready() -> void:
 	_stock_shelves()
 
 	player = Player.new()
-	player.position = Vector3(-1.2, 0.1, 3.6) # clear of the customer queue
+	player.position = Vector3(0, 0.1, 4.6) # head of the centre aisle, clear of the queue
 	add_child(player)
 	fx = CameraFX.new()
 	player.camera.add_child(fx)

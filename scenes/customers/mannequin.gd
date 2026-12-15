@@ -21,6 +21,18 @@ var _neck_stretch := 1.0
 var _tilt := 0.0
 var _mats: Array[StandardMaterial3D] = []
 var _root: Node3D
+var _stretch := {} ## bone -> length factor (forearms, fingers: a little too long)
+var _twitch := 0.0 ## current jerk angle
+var _twitch_t := randf_range(3.0, 7.0)
+
+## Eye treatment per look: [albedo, emission, emission energy].
+const EYES := {
+	"pale_man": [Color(0.01, 0.01, 0.01), Color.BLACK, 0.0],
+	"skeleton": [Color(0.0, 0.0, 0.0), Color.BLACK, 0.0],
+	"ghost": [Color(0.85, 0.88, 0.9), Color(0.7, 0.8, 0.9), 0.8],
+	"vampire": [Color(0.25, 0.0, 0.0), Color(0.9, 0.05, 0.02), 1.4],
+	"halloway": [Color(0.8, 0.88, 0.95), Color(0.5, 0.65, 0.8), 0.5],
+}
 
 
 func build(look_id: String) -> void:
@@ -37,10 +49,20 @@ func build(look_id: String) -> void:
 	head = Node3D.new()
 	add_child(head)
 	match look:
-		"pale_man": _neck_stretch = 1.35
-		"vampire": _neck_stretch = 1.5
-		"halloway": _neck_stretch = 1.15
-		"skeleton": _neck_stretch = 1.25
+		"pale_man":
+			_neck_stretch = 1.35
+			_stretch = {"hand_l": 1.2, "hand_r": 1.2, "lowerarm_l": 1.08, "lowerarm_r": 1.08}
+		"vampire":
+			_neck_stretch = 1.5
+			_stretch = {"hand_l": 1.25, "hand_r": 1.25}
+		"skeleton":
+			_neck_stretch = 1.25
+			_stretch = {"hand_l": 1.15, "hand_r": 1.15}
+		"halloway":
+			_neck_stretch = 1.15
+	# hand_* origins sit at the end of the forearm: stretching them lengthens the forearm.
+	for bone in ["hand_l", "hand_r"]:
+		_b[bone] = _sk.find_bone(bone)
 	_tilt = randf_range(0.1, 0.22) * (1.0 if randf() < 0.5 else -1.0)
 	if look == "faceless":
 		_tilt *= 0.4
@@ -62,11 +84,29 @@ func build(look_id: String) -> void:
 					m.cull_mode = BaseMaterial3D.CULL_DISABLED
 				m3.set_surface_override_material(s, m)
 				_mats.append(m)
+	_dress_eyes()
 	if look == "ghost":
 		set_alpha(0.55)
 		for m in _mats:
 			m.emission_enabled = true
 			m.emission = Color(0.12, 0.16, 0.22)
+
+
+## Black, milky or glowing eyes, depending on what the customer is.
+func _dress_eyes() -> void:
+	if not EYES.has(look):
+		return
+	var e: Array = EYES[look]
+	for mi in _root.find_children("*low-poly*", "MeshInstance3D", true, false):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = e[0]
+		m.roughness = 0.08 # wet
+		m.metallic_specular = 0.9
+		if e[2] > 0.0:
+			m.emission_enabled = true
+			m.emission = e[1]
+			m.emission_energy_multiplier = e[2]
+		(mi as MeshInstance3D).material_override = m
 
 
 ## Turn the head toward a world point (eerie tracking), limited to +-75 degrees.
@@ -85,6 +125,12 @@ func set_alpha(a: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# Every few seconds the head jerks sideways and settles, like a bad frame of film.
+	_twitch_t -= delta
+	if _twitch_t <= 0.0:
+		_twitch_t = randf_range(3.0, 9.0)
+		_twitch = randf_range(0.18, 0.35) * (1.0 if randf() < 0.5 else -1.0)
+	_twitch = move_toward(_twitch, 0.0, delta * 1.2)
 	if _sk:
 		_pose(_t)
 	if look == "ghost" and _root:
@@ -124,7 +170,11 @@ func _pose(t: float) -> void:
 	var h: int = _b.get("head", -1)
 	if h >= 0:
 		_sk.set_bone_pose_position(h, _sk.get_bone_rest(h).origin * _neck_stretch)
+		for bone in _stretch:
+			var bi: int = _b.get(bone, -1)
+			if bi >= 0:
+				_sk.set_bone_pose_position(bi, _sk.get_bone_rest(bi).origin * _stretch[bone])
 		_rot("neck_01", Vector3.UP, _head_yaw * 0.4 + head.rotation.y)
 		_rot("head", Vector3.UP, _head_yaw * 0.6)
-		_rot("head", Vector3.BACK, _tilt + sin(t * 0.37) * 0.03 + head.rotation.z)
+		_rot("head", Vector3.BACK, _tilt + _twitch + sin(t * 0.37) * 0.03 + head.rotation.z)
 		_rot("head", Vector3.RIGHT, 0.08 - head.rotation.x)
